@@ -5,13 +5,13 @@
 coverage = get_option('coverage')
 gjs = find_program('gjs', version: coverage ? '>=1.90.1' : '>=1.80.0')
 
-test_extra_sources = []
+test_extra_sources = [fs.copyfile('yaml-samples.js')]
 
 if coverage
   test_extra_sources += gjs_bug_workaround_self_hosted_file
 endif
 
-foreach test_file : files('simple.js')
+foreach test_file : files('simple.js', 'yaml.js')
   test_name = fs.stem(test_file)
   test_args = []
 
@@ -37,6 +37,7 @@ foreach test_file : files('simple.js')
     args: test_args,
     depends: [outputs, test_extra_sources],
     protocol: 'tap',
+    timeout: 5,
     is_parallel: not coverage,
     workdir: meson.project_build_root(),
   )
