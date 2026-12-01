@@ -136,12 +136,14 @@ export default defineConfig([
                     esm: true,
                     cjs: false,
                 },
+                contexts: ['any'],
             }],
             'jsdoc/require-returns-description': ['error', {
                 publicOnly: {
                     esm: true,
                     cjs: false,
                 },
+                contexts: ['any'],
             }],
             'jsdoc/no-restricted-syntax': ['error', {
                 contexts: [
