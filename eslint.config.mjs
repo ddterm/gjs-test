@@ -136,12 +136,14 @@ export default defineConfig([
                     esm: true,
                     cjs: false,
                 },
+                contexts: ['any'],
             }],
             'jsdoc/require-returns-description': ['error', {
                 publicOnly: {
                     esm: true,
                     cjs: false,
                 },
+                contexts: ['any'],
             }],
             'jsdoc/no-restricted-syntax': ['error', {
                 contexts: [
@@ -171,7 +173,7 @@ export default defineConfig([
         languageOptions: {
             parserOptions: {
                 projectService: {
-                    allowDefaultProject: ['*.mjs'],
+                    allowDefaultProject: ['*.mjs', 'tests/*.mjs'],
                     defaultProject: './tsconfig.node.json',
                 },
             },
