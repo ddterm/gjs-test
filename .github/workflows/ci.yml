@@ -43,7 +43,7 @@ jobs:
     needs:
       - lint
 
-    container: ghcr.io/ddterm/gnome-shell-image/fedora-45:2026.11.25.0@sha256:ef1bd92375f7464ea4c1a5df0621fcf81501674f18c49b87ce20f469440f029d
+    container: ghcr.io/ddterm/gnome-shell-image/fedora-45:2026.12.05.0@sha256:3cc027466599cbcefa6686bf3da77f09ef8b89f10290a90304a3cc2fb736b6a2
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
