@@ -21,8 +21,14 @@ snapshot.connectApplication(app);
  * @param {string} str
  */
 function sanitizeStacks(str) {
-    return str.replaceAll(baseUrl, '<baseUrl>').replace(
-        /@resource:\/\/\/org\/gnome\/gjs\/.+?:\d+:\d+/g,
+    return str.replaceAll(baseUrl, '<baseUrl>/').replace(
+        /(@<baseUrl>\/.+):\d+:\d+$/gm,
+        '$1:x:x'
+    ).replace(
+        /^(\s*(line|column)Number:\s*)\d+$/gm,
+        '$1<$2>'
+    ).replace(
+        /@resource:\/\/\/org\/gnome\/gjs\/.+:\d+:\d+$/gm,
         '@<GJS internal>'
     ).replaceAll(
         // https://gitlab.gnome.org/GNOME/gjs/-/commit/f4ac51e6347ac5eb240da3bf0875c451a43f7388
@@ -81,8 +87,8 @@ void new Suite(null, 'simple', suite => {
 
         assertThat(
             sanitizeStacks(output.join('\n')).replaceAll(
-                `"domain": ${GLib.file_error_quark()},\n`,
-                `"domain": ${JSON.stringify(GLib.quark_to_string(GLib.file_error_quark()))},\n`
+                `domain: ${GLib.file_error_quark()}\n`,
+                `domain: ${GLib.quark_to_string(GLib.file_error_quark())}\n`
             ),
             snapshot.matches('./tap-report.txt')
         );

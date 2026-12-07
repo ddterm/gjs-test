@@ -1,0 +1,278 @@
+&object0
+constructor: &function0
+ name: Object
+primitives: &object1
+ constructor: &function0
+  name: Object
+ string: hello
+ empty: ''
+ integer: 42
+ float: 1.5
+ nan: .nan
+ infinity: .inf
+ negativeInfinity: -.inf
+ boolean: true
+ 'null': null
+ undefined: &undefined null
+ bigint: &bigint0 123456789012345678901234567890
+zeros: &object2
+ constructor: &function0
+  name: Object
+ positiveFirst: &object3
+  constructor: &function0
+   name: Object
+  positive: 0
+  negative: -0.0
+ negativeFirst: &object4
+  constructor: &function0
+   name: Object
+  negative: -0.0
+  positive: 0
+strings: &object5
+ constructor: &function0
+  name: Object
+ multiline: |-
+  first
+  second
+ leadingSpace: ' leading'
+ reserved: 'yes'
+ nullString: 'null'
+objects: &object6
+ constructor: &function0
+  name: Object
+ plain: &object7
+  constructor: &function0
+   name: Object
+  a: 1
+  b: two
+ sharedFirst: &object8
+  constructor: &function0
+   name: Object
+  shared: value
+ sharedSecond: *object8
+ cycle: &object9
+  constructor: &function0
+   name: Object
+  name: cycle
+  self: *object9
+ constructorCycle: &object10
+  constructor: &object10
+   name: constructorCycle
+  name: constructorCycle
+  self: *object10
+ nullProto: &object11
+  constructor: *undefined
+ throwing: &object12
+  constructor: &function0
+   name: Object
+  good: value
+  bad:
+   Error thrown when getting property value: &object13
+    constructor: &function1
+     name: Error
+    owner: *object12
+    name: Error
+    message: getter failed
+    stack: |
+     @<baseUrl>/tests/inspect-samples.js:x:x
+    fileName: <baseUrl>/tests/inspect-samples.js
+    lineNumber: <line>
+    columnNumber: <column>
+ hostile: &object14
+  constructor: &function0
+   name: Object
+  Error thrown when enumerating properties: &object15
+   constructor: &function1
+    name: Error
+   name: Error
+   message: ownKeys failed
+   stack: |
+    @<baseUrl>/tests/inspect-samples.js:x:x
+   fileName: <baseUrl>/tests/inspect-samples.js
+   lineNumber: <line>
+   columnNumber: <column>
+ hostileProto: &object16
+  Error thrown when inspecting the object: &object17
+   constructor: &function1
+    name: Error
+   name: Error
+   message: getPrototypeOf failed
+   stack: |
+    @<baseUrl>/tests/inspect-samples.js:x:x
+   fileName: <baseUrl>/tests/inspect-samples.js
+   lineNumber: <line>
+   columnNumber: <column>
+arrays: &object18
+ constructor: &function0
+  name: Object
+ empty: &object19
+  constructor: &function2
+   name: Array
+  length: 0
+ values: &object20
+  constructor: &function2
+   name: Array
+  '0': 1
+  '1': two
+  '2': &object21
+   constructor: &function0
+    name: Object
+   three: 3
+  length: 3
+ nested: &object22
+  constructor: &function2
+   name: Array
+  '0': &object23
+   constructor: &function2
+    name: Array
+   '0': 1
+   '1': 2
+   length: 2
+  '1': &object24
+   constructor: &function2
+    name: Array
+   length: 0
+  length: 2
+maps and sets: &object25
+ constructor: &function0
+  name: Object
+ map: &object26
+  constructor: &function3
+   name: Map
+ set: &object27
+  constructor: &function4
+   name: Set
+builtins: &object28
+ constructor: &function0
+  name: Object
+ function: &function5
+  constructor: &function6
+   name: Function
+  tag: function property
+  name: sampleFunction
+  length: 2
+  prototype: &object29
+   constructor: *function5
+ regexp: &object30
+  constructor: &function7
+   name: RegExp
+  source: pattern
+  flags: gi
+  lastIndex: 0
+ date: &object31 2023-01-01T00:00:00.000Z
+ sharedDate: &object32 2024-02-29T12:34:56.789Z
+ sharedDateAgain: *object32
+ invalidDate: &object33
+  Error thrown when inspecting the object: &object34
+   constructor: &function8
+    name: RangeError
+   name: RangeError
+   message: Invalid time value
+   stack: |
+    #validateValue@<baseUrl>/yaml.js:x:x
+    Scalar@<baseUrl>/yaml.js:x:x
+    inspectUnsafe@<baseUrl>/inspect.js:x:x
+    inspectInternal@<baseUrl>/inspect.js:x:x
+    #inspect@<baseUrl>/inspect.js:x:x
+    setProperty@<baseUrl>/inspect.js:x:x
+    populateProperty@<baseUrl>/inspect.js:x:x
+    populateProperties@<baseUrl>/inspect.js:x:x
+    populateFrom@<baseUrl>/inspect.js:x:x
+    inspectUnsafe@<baseUrl>/inspect.js:x:x
+    inspectInternal@<baseUrl>/inspect.js:x:x
+    #inspect@<baseUrl>/inspect.js:x:x
+    setProperty@<baseUrl>/inspect.js:x:x
+    populateProperty@<baseUrl>/inspect.js:x:x
+    populateProperties@<baseUrl>/inspect.js:x:x
+    populateFrom@<baseUrl>/inspect.js:x:x
+    inspectUnsafe@<baseUrl>/inspect.js:x:x
+    inspectInternal@<baseUrl>/inspect.js:x:x
+    inspect@<baseUrl>/inspect.js:x:x
+    @<baseUrl>/tests/inspect.js:x:x
+    _init/Gio.Application.prototype.runAsync/</<@<GJS internal>
+   fileName: <baseUrl>/yaml.js
+   lineNumber: <line>
+   columnNumber: <column>
+ futureDate: &object35
+  Error thrown when inspecting the object: &object36
+   constructor: &function8
+    name: RangeError
+   name: RangeError
+   message: 'Date year out of range: 10000'
+   stack: |
+    #validateValue@<baseUrl>/yaml.js:x:x
+    Scalar@<baseUrl>/yaml.js:x:x
+    inspectUnsafe@<baseUrl>/inspect.js:x:x
+    inspectInternal@<baseUrl>/inspect.js:x:x
+    #inspect@<baseUrl>/inspect.js:x:x
+    setProperty@<baseUrl>/inspect.js:x:x
+    populateProperty@<baseUrl>/inspect.js:x:x
+    populateProperties@<baseUrl>/inspect.js:x:x
+    populateFrom@<baseUrl>/inspect.js:x:x
+    inspectUnsafe@<baseUrl>/inspect.js:x:x
+    inspectInternal@<baseUrl>/inspect.js:x:x
+    #inspect@<baseUrl>/inspect.js:x:x
+    setProperty@<baseUrl>/inspect.js:x:x
+    populateProperty@<baseUrl>/inspect.js:x:x
+    populateProperties@<baseUrl>/inspect.js:x:x
+    populateFrom@<baseUrl>/inspect.js:x:x
+    inspectUnsafe@<baseUrl>/inspect.js:x:x
+    inspectInternal@<baseUrl>/inspect.js:x:x
+    inspect@<baseUrl>/inspect.js:x:x
+    @<baseUrl>/tests/inspect.js:x:x
+    _init/Gio.Application.prototype.runAsync/</<@<GJS internal>
+   fileName: <baseUrl>/yaml.js
+   lineNumber: <line>
+   columnNumber: <column>
+ ancientDate: &object37
+  Error thrown when inspecting the object: &object38
+   constructor: &function8
+    name: RangeError
+   name: RangeError
+   message: 'Date year out of range: -1'
+   stack: |
+    #validateValue@<baseUrl>/yaml.js:x:x
+    Scalar@<baseUrl>/yaml.js:x:x
+    inspectUnsafe@<baseUrl>/inspect.js:x:x
+    inspectInternal@<baseUrl>/inspect.js:x:x
+    #inspect@<baseUrl>/inspect.js:x:x
+    setProperty@<baseUrl>/inspect.js:x:x
+    populateProperty@<baseUrl>/inspect.js:x:x
+    populateProperties@<baseUrl>/inspect.js:x:x
+    populateFrom@<baseUrl>/inspect.js:x:x
+    inspectUnsafe@<baseUrl>/inspect.js:x:x
+    inspectInternal@<baseUrl>/inspect.js:x:x
+    #inspect@<baseUrl>/inspect.js:x:x
+    setProperty@<baseUrl>/inspect.js:x:x
+    populateProperty@<baseUrl>/inspect.js:x:x
+    populateProperties@<baseUrl>/inspect.js:x:x
+    populateFrom@<baseUrl>/inspect.js:x:x
+    inspectUnsafe@<baseUrl>/inspect.js:x:x
+    inspectInternal@<baseUrl>/inspect.js:x:x
+    inspect@<baseUrl>/inspect.js:x:x
+    @<baseUrl>/tests/inspect.js:x:x
+    _init/Gio.Application.prototype.runAsync/</<@<GJS internal>
+   fileName: <baseUrl>/yaml.js
+   lineNumber: <line>
+   columnNumber: <column>
+ error: &object39
+  constructor: &function1
+   name: Error
+  name: Error
+  message: sample error
+  stack: |
+   @<baseUrl>/tests/inspect-samples.js:x:x
+  fileName: <baseUrl>/tests/inspect-samples.js
+  lineNumber: <line>
+  columnNumber: <column>
+symbols: &object40
+ constructor: &function0
+  name: Object
+ value: &symbol0
+  description: symbol value
+ property: &object41
+  constructor: &function0
+   name: Object
+  ? &symbol1
+   description: symbol key
+  : *symbol0
