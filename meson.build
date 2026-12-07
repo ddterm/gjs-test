@@ -11,6 +11,7 @@ project(
 
 sources = files(
   'assert.js',
+  'inspect.js',
   'reporter.js',
   'runner.js',
   'yaml.js',

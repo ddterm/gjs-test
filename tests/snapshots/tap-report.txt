@@ -2,108 +2,62 @@ ok 1 - Test suite / empty
 ok 2 - Test suite / passing assertion
 not ok 3 - Test suite / failing assertion
   ---
-  {
-    "constructor": {
-      "name": "AssertionError"
-    },
-    "fileName": "<baseUrl>assert.js",
-    "lineNumber": 44,
-    "columnNumber": 9,
-    "message": "Expected true, got false",
-    "name": "AssertionError",
-    "expected": true,
-    "actual": false,
-    "toString": "AssertionError: Expected true, got false",
-    "stack": "AssertionError@<baseUrl>assert.js:44:9\nassertThat@<baseUrl>assert.js:73:15\n@<baseUrl>tests/simple.js:54:27\n_init/Gio.Application.prototype.runAsync/</<@<GJS internal>\n"
-  }
+  &object0
+  constructor: &function0
+    name: AssertionError
+  name: AssertionError
+  expected: true
+  actual: false
+  message: Expected true, got false
+  stack: |
+    AssertionError@<baseUrl>assert.js:44:9
+    assertThat@<baseUrl>assert.js:73:15
+    @<baseUrl>tests/simple.js:54:27
+    _init/Gio.Application.prototype.runAsync/</<@<GJS internal>
+  fileName: <baseUrl>assert.js
+  lineNumber: 44
+  columnNumber: 9
   ...
 not ok 4 - Test suite / throws
   ---
-  {
-    "constructor": {
-      "name": "AggregateError"
-    },
-    "fileName": "<baseUrl>tests/simple.js",
-    "lineNumber": 78,
-    "columnNumber": 23,
-    "message": "Aggregate",
-    "errors": {
-      "0": {
-        "constructor": {
-          "name": "Error"
-        },
-        "fileName": "<baseUrl>tests/simple.js",
-        "lineNumber": 58,
-        "columnNumber": 33,
-        "message": "JS error",
-        "self": {
-          "! repeated !": "errors.0"
-        },
-        "symbol": {
-          "constructor": {
-            "name": "Symbol"
-          },
-          "toString": "Symbol(Test symbol)"
-        },
-        "nan": {
-          "constructor": {
-            "name": "Number"
-          },
-          "toString": "NaN"
-        },
-        "negativeInf": {
-          "constructor": {
-            "name": "Number"
-          },
-          "toString": "-Infinity"
-        },
-        "randomNumber": 7,
-        "nullProto": {
-          "constructor": {
-            "toString": "undefined"
-          },
-          "toString": {
-            "! exception !": {
-              "constructor": {
-                "name": "TypeError"
-              },
-              "fileName": "<baseUrl>reporter.js",
-              "lineNumber": 219,
-              "columnNumber": 40,
-              "message": "can't convert value to string",
-              "toString": "TypeError: can't convert value to string",
-              "stack": "replacer@<baseUrl>reporter.js:219:40\ntestEnd@<baseUrl>reporter.js:241:32\nrun@<baseUrl>runner.js:114:22\nasync*run@<baseUrl>runner.js:220:29\nasync*@<baseUrl>tests/simple.js:80:12\n_init/Gio.Application.prototype.runAsync/</<@<GJS internal>\n"
-            }
-          }
-        },
-        "bigNumber": {
-          "constructor": {
-            "name": "BigInt"
-          },
-          "toString": "42"
-        },
-        "undef": {
-          "toString": "undefined"
-        },
-        "toString": "Error: JS error",
-        "stack": "@<baseUrl>tests/simple.js:58:33\n_init/Gio.Application.prototype.runAsync/</<@<GJS internal>\n"
-      },
-      "1": {
-        "constructor": {
-          "name": "GLib_FileError"
-        },
-        "domain": "g-file-error-quark",
-        "code": 24,
-        "message": "Test GLib.Error",
-        "toString": "GLib.FileError: Test GLib.Error"
-      },
-      "constructor": {
-        "name": "Array"
-      },
-      "length": 2,
-      "toString": "Error: JS error,GLib.FileError: Test GLib.Error"
-    },
-    "toString": "AggregateError: Aggregate",
-    "stack": "@<baseUrl>tests/simple.js:78:23\n_init/Gio.Application.prototype.runAsync/</<@<GJS internal>\n"
-  }
+  &object0
+  constructor: &function0
+    name: AggregateError
+  name: AggregateError
+  message: Aggregate
+  stack: |
+    @<baseUrl>tests/simple.js:78:23
+    _init/Gio.Application.prototype.runAsync/</<@<GJS internal>
+  fileName: <baseUrl>tests/simple.js
+  lineNumber: 78
+  columnNumber: 23
+  errors: &object1
+    constructor: &function1
+      name: Array
+    '0': &object2
+      constructor: &function2
+        name: Error
+      self: *object2
+      symbol: &symbol0
+        description: Test symbol
+      nan: .nan
+      negativeInf: -.inf
+      randomNumber: 7
+      nullProto: &object3
+        constructor: &undefined null
+      bigNumber: 42
+      undef: *undefined
+      name: Error
+      message: JS error
+      stack: |
+        @<baseUrl>tests/simple.js:58:33
+        _init/Gio.Application.prototype.runAsync/</<@<GJS internal>
+      fileName: <baseUrl>tests/simple.js
+      lineNumber: 58
+      columnNumber: 33
+    '1': &object4
+      constructor: &function3
+        name: GLib_FileError
+      message: Test GLib.Error
+    length: 2
   ...

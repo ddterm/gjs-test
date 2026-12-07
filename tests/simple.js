@@ -81,8 +81,8 @@ void new Suite(null, 'simple', suite => {
 
         assertThat(
             sanitizeStacks(output.join('\n')).replaceAll(
-                `"domain": ${GLib.file_error_quark()},\n`,
-                `"domain": ${JSON.stringify(GLib.quark_to_string(GLib.file_error_quark()))},\n`
+                `domain: ${GLib.file_error_quark()}\n`,
+                `domain: ${GLib.quark_to_string(GLib.file_error_quark())}\n`
             ),
             snapshot.matches('./tap-report.txt')
         );

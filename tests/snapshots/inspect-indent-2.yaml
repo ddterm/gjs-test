@@ -1,0 +1,153 @@
+&object0
+constructor: &function0
+  name: Object
+primitives: &object1
+  constructor: &function0
+    name: Object
+  string: hello
+  empty: ''
+  integer: 42
+  float: 1.5
+  nan: .nan
+  infinity: .inf
+  negativeInfinity: -.inf
+  boolean: true
+  'null': null
+  undefined: &undefined null
+  bigint: 123456789012345678901234567890
+strings: &object2
+  constructor: &function0
+    name: Object
+  multiline: |-
+    first
+    second
+  leadingSpace: ' leading'
+  reserved: 'yes'
+  nullString: 'null'
+objects: &object3
+  constructor: &function0
+    name: Object
+  plain: &object4
+    constructor: &function0
+      name: Object
+    a: 1
+    b: two
+  sharedFirst: &object5
+    constructor: &function0
+      name: Object
+    shared: value
+  sharedSecond: *object5
+  cycle: &object6
+    constructor: &function0
+      name: Object
+    name: cycle
+    self: *object6
+  nullProto: &object7
+    constructor: *undefined
+  throwing: &object8
+    constructor: &function0
+      name: Object
+    good: value
+    bad:
+      Error thrown when getting property value: &object9
+        constructor: &function1
+          name: Error
+        stack: getter stack
+        owner: *object8
+        name: Error
+        message: getter failed
+        fileName: <baseUrl>tests/inspect-samples.js
+        lineNumber: 30
+        columnNumber: 21
+  hostile: &object10
+    constructor: &function0
+      name: Object
+    Error thrown when enumerating properties: &object11
+      constructor: &function1
+        name: Error
+      stack: ownKeys stack
+      name: Error
+      message: ownKeys failed
+      fileName: <baseUrl>tests/inspect-samples.js
+      lineNumber: 50
+      columnNumber: 19
+arrays: &object12
+  constructor: &function0
+    name: Object
+  empty: &object13
+    constructor: &function2
+      name: Array
+    length: 0
+  values: &object14
+    constructor: &function2
+      name: Array
+    '0': 1
+    '1': two
+    '2': &object15
+      constructor: &function0
+        name: Object
+      three: 3
+    length: 3
+  nested: &object16
+    constructor: &function2
+      name: Array
+    '0': &object17
+      constructor: &function2
+        name: Array
+      '0': 1
+      '1': 2
+      length: 2
+    '1': &object18
+      constructor: &function2
+        name: Array
+      length: 0
+    length: 2
+maps and sets: &object19
+  constructor: &function0
+    name: Object
+  map: &object20
+    constructor: &function3
+      name: Map
+  set: &object21
+    constructor: &function4
+      name: Set
+builtins: &object22
+  constructor: &function0
+    name: Object
+  function: &function5
+    constructor: &function6
+      name: Function
+    tag: function property
+    name: sampleFunction
+    length: 2
+    prototype: &object23
+      constructor: *function5
+  regexp: &object24
+    constructor: &function7
+      name: RegExp
+    source: pattern
+    flags: gi
+    lastIndex: 0
+  date: &object25
+    constructor: &function8
+      name: Date
+  error: &object26
+    constructor: &function1
+      name: Error
+    stack: error stack
+    name: Error
+    message: sample error
+    fileName: <baseUrl>tests/inspect-samples.js
+    lineNumber: 60
+    columnNumber: 22
+symbols: &object27
+  constructor: &function0
+    name: Object
+  value: &symbol0
+    description: symbol value
+  property: &object28
+    constructor: &function0
+      name: Object
+    ? &symbol1
+      description: symbol key
+    : *symbol0
