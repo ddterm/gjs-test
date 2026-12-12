@@ -1,0 +1,123 @@
+# SPDX-FileCopyrightText: 2026 Aleksandr Mezin <mezin.alexander@gmail.com>
+#
+# SPDX-License-Identifier: CC0-1.0
+
+x-common: &x-common
+  init: true
+  tty: true
+  userns_mode: keep-id
+  cgroup: private
+  network_mode: private
+  security_opt:
+    - label=disable
+
+  volumes:
+    - type: bind
+      source: .
+      target: $PWD
+
+  working_dir: $PWD
+
+  command:
+    - bash
+    - -c
+    - >-
+        meson setup --wipe -Dtests=true "$$BUILD_DIR" &&
+        exec meson test -C "$$BUILD_DIR" -j1 --print-errorlogs --no-stdsplit
+
+services:
+  gnome-sdk:
+    <<: *x-common
+    image: quay.io/gnome_infrastructure/gnome-build-meta:sdk-nightly@sha256:18781fafc68c5a91ef2360220ef15c64fca7c6e2c098b04f35c825891c9985ea
+    environment:
+      BUILD_DIR: build-gnome-sdk
+
+  alpine-3.25:
+    <<: *x-common
+    image: ghcr.io/ddterm/gnome-shell-image/alpine-3.25:2026.12.12.1
+    environment:
+      BUILD_DIR: build-alpine-3.25
+
+  alpine-edge:
+    <<: *x-common
+    image: ghcr.io/ddterm/gnome-shell-image/alpine-edge:2026.12.12.1
+    environment:
+      BUILD_DIR: build-alpine-edge
+
+  almalinux-10:
+    <<: *x-common
+    image: ghcr.io/ddterm/gnome-shell-image/almalinux-10:2026.12.12.1
+    environment:
+      BUILD_DIR: build-almalinux-10
+
+  centos-10:
+    <<: *x-common
+    image: ghcr.io/ddterm/gnome-shell-image/centos-10:2026.12.12.1
+    environment:
+      BUILD_DIR: build-centos-10
+
+  fedora-44:
+    <<: *x-common
+    image: ghcr.io/ddterm/gnome-shell-image/fedora-44:2026.12.12.1
+    environment:
+      BUILD_DIR: build-fedora-44
+
+  fedora-45:
+    <<: *x-common
+    image: ghcr.io/ddterm/gnome-shell-image/fedora-45:2026.12.12.0
+    environment:
+      BUILD_DIR: build-fedora-45
+
+  archlinux:
+    <<: *x-common
+    image: ghcr.io/ddterm/gnome-shell-image/archlinux:2026.12.12.1
+    environment:
+      BUILD_DIR: build-archlinux
+
+  opensuse-leap-16.0:
+    <<: *x-common
+    image: ghcr.io/ddterm/gnome-shell-image/opensuse-leap-16.0:2026.12.12.1
+    environment:
+      BUILD_DIR: build-opensuse-leap-16.0
+
+  opensuse-leap-16.1:
+    <<: *x-common
+    image: ghcr.io/ddterm/gnome-shell-image/opensuse-leap-16.1:2026.12.12.1
+    environment:
+      BUILD_DIR: build-opensuse-leap-16.1
+
+  opensuse-tumbleweed:
+    <<: *x-common
+    image: ghcr.io/ddterm/gnome-shell-image/opensuse-tumbleweed:2026.12.12.1
+    environment:
+      BUILD_DIR: build-opensuse-tumbleweed
+
+  debian-13:
+    <<: *x-common
+    image: ghcr.io/ddterm/gnome-shell-image/debian-13:2026.12.12.1
+    environment:
+      BUILD_DIR: build-debian-13
+
+  debian-14:
+    <<: *x-common
+    image: ghcr.io/ddterm/gnome-shell-image/debian-14:2026.12.12.1
+    environment:
+      BUILD_DIR: build-debian-14
+
+  ubuntu-24.04:
+    <<: *x-common
+    image: ghcr.io/ddterm/gnome-shell-image/ubuntu-24.04:2026.12.12.1
+    environment:
+      BUILD_DIR: build-ubuntu-24.04
+
+  ubuntu-26.04:
+    <<: *x-common
+    image: ghcr.io/ddterm/gnome-shell-image/ubuntu-26.04:2026.12.12.1
+    environment:
+      BUILD_DIR: build-ubuntu-26.04
+
+  ubuntu-26.10:
+    <<: *x-common
+    image: ghcr.io/ddterm/gnome-shell-image/ubuntu-26.10:2026.12.12.1
+    environment:
+      BUILD_DIR: build-ubuntu-26.10

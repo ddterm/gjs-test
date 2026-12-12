@@ -36,46 +36,88 @@ jobs:
 
       - uses: fsfe/reuse-action@676e2d560c9a403aa252096d99fcab3e1132b0f5 # v6.0.0
 
-  test:
-    name: test
-    runs-on: ubuntu-26.04
+  plan:
+    name: plan
+    runs-on: ubuntu-slim
     timeout-minutes: 5
-    needs:
-      - lint
 
-    container: ghcr.io/ddterm/gnome-shell-image/fedora-45:2026.12.05.0@sha256:3cc027466599cbcefa6686bf3da77f09ef8b89f10290a90304a3cc2fb736b6a2
+    outputs:
+      names: ${{ steps.names.outputs.json }}
+      images: ${{ steps.images.outputs.json }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - run: meson setup -Dtests=true -Dcoverage=true build
-        shell: pipetty bash -e {0}
+      - id: names
+        run: |
+          json="$(yq -oj -I0 "$YQ_FILTER" compose.yml)"
+          echo "json=$json" | tee -a "$GITHUB_OUTPUT"
 
-      - run: meson compile
-        shell: pipetty bash -e {0}
+        env:
+          YQ_FILTER: .services | keys
+
+      - id: images
+        run: |
+          json="$(yq -oj -I0 "$YQ_FILTER" compose.yml)"
+          echo "json=$json" | tee -a "$GITHUB_OUTPUT"
+
+        env:
+          YQ_FILTER: >-
+            .services | to_entries | map({"key": .key, "value": .value.image}) | from_entries
+
+  test:
+    name: test
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    needs:
+      - lint
+      - plan
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.plan.outputs.names) }}
+        include:
+          - os: fedora-45
+            coverage: true
+
+    container:
+      image: ${{ fromJSON(needs.plan.outputs.images)[matrix.os] }} # zizmor: ignore[unpinned-images]
+      options: --init
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - run: .github/pipetty.sh meson setup -Dtests=true "-Dcoverage=$COVERAGE" build
+        env:
+          COVERAGE: ${{ matrix.coverage || 'false' }}
+
+      - run: ../.github/pipetty.sh meson compile
         working-directory: build
 
-      - run: meson test -j1 --print-errorlogs --no-stdsplit
-        shell: pipetty bash -e {0}
+      - run: ../.github/pipetty.sh meson test -j1 --print-errorlogs --no-stdsplit
         working-directory: build
 
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: meson-logs
+          name: ${{ matrix.os }}-meson-logs
           path: build/meson-logs
           if-no-files-found: error
 
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-        if: ${{ !cancelled() && vars.CODECOV_ENABLE == '1' }}
+        if: ${{ !cancelled() && matrix.coverage && vars.CODECOV_ENABLE == '1' }}
         with:
           files: build/coverage.lcov
           disable_search: true
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: true
           verbose: true
+          flags: ${{ matrix.os }}
 
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         if: ${{ !cancelled() && vars.CODECOV_ENABLE == '1' }}
@@ -86,10 +128,10 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: true
           verbose: true
+          flags: ${{ matrix.os }}
 
-      - run: meson compile coverage-summary
-        if: ${{ !cancelled() }}
-        shell: pipetty bash -e {0}
+      - run: ../.github/pipetty.sh meson compile coverage-summary
+        if: ${{ !cancelled() && matrix.coverage }}
         working-directory: build
 
   doc:

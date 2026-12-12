@@ -24,6 +24,10 @@ function sanitizeStacks(str) {
     return str.replaceAll(baseUrl, '<baseUrl>').replace(
         /@resource:\/\/\/org\/gnome\/gjs\/.+?:\d+:\d+/g,
         '@<GJS internal>'
+    ).replaceAll(
+        // https://gitlab.gnome.org/GNOME/gjs/-/commit/f4ac51e6347ac5eb240da3bf0875c451a43f7388
+        'GLib.MainLoop.prototype.runAsync',
+        'Gio.Application.prototype.runAsync'
     );
 }
 

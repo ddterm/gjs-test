@@ -14,7 +14,7 @@ not ok 3 - Test suite / failing assertion
     "expected": true,
     "actual": false,
     "toString": "AssertionError: Expected true, got false",
-    "stack": "AssertionError@<baseUrl>assert.js:44:9\nassertThat@<baseUrl>assert.js:73:15\n@<baseUrl>tests/simple.js:50:27\n_init/Gio.Application.prototype.runAsync/</<@<GJS internal>\n"
+    "stack": "AssertionError@<baseUrl>assert.js:44:9\nassertThat@<baseUrl>assert.js:73:15\n@<baseUrl>tests/simple.js:54:27\n_init/Gio.Application.prototype.runAsync/</<@<GJS internal>\n"
   }
   ...
 not ok 4 - Test suite / throws
@@ -24,7 +24,7 @@ not ok 4 - Test suite / throws
       "name": "AggregateError"
     },
     "fileName": "<baseUrl>tests/simple.js",
-    "lineNumber": 74,
+    "lineNumber": 78,
     "columnNumber": 23,
     "message": "Aggregate",
     "errors": {
@@ -33,7 +33,7 @@ not ok 4 - Test suite / throws
           "name": "Error"
         },
         "fileName": "<baseUrl>tests/simple.js",
-        "lineNumber": 54,
+        "lineNumber": 58,
         "columnNumber": 33,
         "message": "JS error",
         "self": {
@@ -72,7 +72,7 @@ not ok 4 - Test suite / throws
               "columnNumber": 40,
               "message": "can't convert value to string",
               "toString": "TypeError: can't convert value to string",
-              "stack": "replacer@<baseUrl>reporter.js:219:40\ntestEnd@<baseUrl>reporter.js:241:32\nrun@<baseUrl>runner.js:114:22\nasync*run@<baseUrl>runner.js:220:29\nasync*@<baseUrl>tests/simple.js:76:12\n_init/Gio.Application.prototype.runAsync/</<@<GJS internal>\n"
+              "stack": "replacer@<baseUrl>reporter.js:219:40\ntestEnd@<baseUrl>reporter.js:241:32\nrun@<baseUrl>runner.js:114:22\nasync*run@<baseUrl>runner.js:220:29\nasync*@<baseUrl>tests/simple.js:80:12\n_init/Gio.Application.prototype.runAsync/</<@<GJS internal>\n"
             }
           }
         },
@@ -86,7 +86,7 @@ not ok 4 - Test suite / throws
           "toString": "undefined"
         },
         "toString": "Error: JS error",
-        "stack": "@<baseUrl>tests/simple.js:54:33\n_init/Gio.Application.prototype.runAsync/</<@<GJS internal>\n"
+        "stack": "@<baseUrl>tests/simple.js:58:33\n_init/Gio.Application.prototype.runAsync/</<@<GJS internal>\n"
       },
       "1": {
         "constructor": {
@@ -104,6 +104,6 @@ not ok 4 - Test suite / throws
       "toString": "Error: JS error,GLib.FileError: Test GLib.Error"
     },
     "toString": "AggregateError: Aggregate",
-    "stack": "@<baseUrl>tests/simple.js:74:23\n_init/Gio.Application.prototype.runAsync/</<@<GJS internal>\n"
+    "stack": "@<baseUrl>tests/simple.js:78:23\n_init/Gio.Application.prototype.runAsync/</<@<GJS internal>\n"
   }
   ...
