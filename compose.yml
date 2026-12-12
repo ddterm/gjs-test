@@ -34,90 +34,90 @@ services:
 
   alpine-3.25:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/alpine-3.25:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/alpine-3.25:2026.12.12.1@sha256:b22d779302c01bc38046821b7996dd22eed0c8b2e85463f1adf645188ced4c6c
     environment:
       BUILD_DIR: build-alpine-3.25
 
   alpine-edge:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/alpine-edge:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/alpine-edge:2026.12.12.1@sha256:9e00630e32f217993f1f8a9c0353809535b532a7605eaf22879d2441a2d7890a
     environment:
       BUILD_DIR: build-alpine-edge
 
   almalinux-10:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/almalinux-10:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/almalinux-10:2026.12.12.1@sha256:984d5de9e87f1b55dfb7c07fe59454a3b3728c3d22493f243305f3e0468cf20b
     environment:
       BUILD_DIR: build-almalinux-10
 
   centos-10:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/centos-10:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/centos-10:2026.12.12.1@sha256:2bdd878374d3d0f4aba15385c0dfc499c5ad468fbd22812010dc5a48f36c506a
     environment:
       BUILD_DIR: build-centos-10
 
   fedora-44:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/fedora-44:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/fedora-44:2026.12.12.1@sha256:c8fb16af8cce4f35dce4b5b80bc1c65dc05feca21d5c3b00820fbc3a9420d434
     environment:
       BUILD_DIR: build-fedora-44
 
   fedora-45:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/fedora-45:2026.12.12.0
+    image: ghcr.io/ddterm/gnome-shell-image/fedora-45:2026.12.12.0@sha256:76aedef3b3275eafdc838f9454818bf53843a53fa63aa94eeea410cdba2b4a2c
     environment:
       BUILD_DIR: build-fedora-45
 
   archlinux:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/archlinux:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/archlinux:2026.12.12.1@sha256:aeef011961c17f50bedce13cfcc131bae8890b52db1bc579d49fc733461eb821
     environment:
       BUILD_DIR: build-archlinux
 
   opensuse-leap-16.0:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/opensuse-leap-16.0:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/opensuse-leap-16.0:2026.12.12.1@sha256:f8507c4d125fb5ff464b1509c3064771aee2181efb4c9c2528de8c2d7dba5199
     environment:
       BUILD_DIR: build-opensuse-leap-16.0
 
   opensuse-leap-16.1:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/opensuse-leap-16.1:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/opensuse-leap-16.1:2026.12.12.1@sha256:11c1ac57be2c81f9e0181f5a1a5d964910abe3bf4d942ed36b1261dc5431a331
     environment:
       BUILD_DIR: build-opensuse-leap-16.1
 
   opensuse-tumbleweed:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/opensuse-tumbleweed:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/opensuse-tumbleweed:2026.12.12.1@sha256:f13afc60e613b79a64ae28f618cc947739ad8d95ea00e434bd0fb6edfb8c58bb
     environment:
       BUILD_DIR: build-opensuse-tumbleweed
 
   debian-13:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/debian-13:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/debian-13:2026.12.12.1@sha256:8af7470bd2eb5539cb44f4bab24f638c781c1a4049610ada80e8f8b80879f750
     environment:
       BUILD_DIR: build-debian-13
 
   debian-14:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/debian-14:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/debian-14:2026.12.12.1@sha256:acef609009729704db02657ab7ceca60e302c7a8a4d177df83c84b0f54970e61
     environment:
       BUILD_DIR: build-debian-14
 
   ubuntu-24.04:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/ubuntu-24.04:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/ubuntu-24.04:2026.12.12.1@sha256:66dc4d88f994573f409f3ba3c52cf54dd06c6151acefb61bfa534430f0822152
     environment:
       BUILD_DIR: build-ubuntu-24.04
 
   ubuntu-26.04:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/ubuntu-26.04:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/ubuntu-26.04:2026.12.12.1@sha256:6319f794faad0728c3f8ba8fc3f634372a1ef5c8e5d232031ba492db481f921d
     environment:
       BUILD_DIR: build-ubuntu-26.04
 
   ubuntu-26.10:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/ubuntu-26.10:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/ubuntu-26.10:2026.12.12.1@sha256:8a57e49e0e9553c512ab485f6c2aee332276053e4766a664fae90902a350ffcd
     environment:
       BUILD_DIR: build-ubuntu-26.10
