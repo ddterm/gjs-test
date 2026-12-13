@@ -27,6 +27,9 @@ strings:
   leading space: ' leading'
   indicator: '? key'
   document start: '---'
+  document end: '...'
+  document end prefix: '...not a marker'
+  '...key': key starting with the document end marker
   comment: '# comment'
   colon separator: 'key: value'
   apostrophe: "it's: YAML"
@@ -67,6 +70,11 @@ literal strings:
   spaces around line break: " \n "
   line separator in multiline: "first line\nsecond\u2028line"
   paragraph separator in multiline: "first line\nsecond\u2029line"
+  document end line: "first line\n...\nlast line"
+  document end line prefix: "first line\n...not a marker"
+  leading document end line: "...\nsecond line"
+  indented document end line: "first line\n  ...indented"
+  tab-indented document end line: "first line\n\t...indented"
 non-string scalars:
   'null': null
   boolean: true

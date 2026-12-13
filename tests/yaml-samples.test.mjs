@@ -49,6 +49,7 @@ function read(url) {
     const source = readFileSync(new URL(url, import.meta.url), 'utf8');
 
     assert.match(source, ALLOWED_CHARS_RE);
+    assert.doesNotMatch(source, /^\s*\.\.\./m);
 
     return source;
 }

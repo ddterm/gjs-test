@@ -6,7 +6,7 @@
 
 import Gio from 'gi://Gio';
 
-import {assertThat, SnapshotDirectory} from '../assert.js';
+import {assertThat, is, SnapshotDirectory} from '../assert.js';
 import {Suite} from '../runner.js';
 import {Mapping, Scalar, Sequence} from '../yaml.js';
 
@@ -116,11 +116,10 @@ void new Suite(null, 'yaml', suite => {
             emptySequenceNode.comment = 'a comment on an empty collection';
 
             const node = factory.createNode(samples.main);
+            const yaml = `${node.toYaml({indentStep: ' '.repeat(indent)})}\n`;
 
-            assertThat(
-                `${node.toYaml({indentStep: ' '.repeat(indent)})}\n`,
-                snapshot.matches(`./yaml-indent-${indent}.yaml`)
-            );
+            assertThat(/^\s*\.\.\./m.test(yaml), is(false));
+            assertThat(yaml, snapshot.matches(`./yaml-indent-${indent}.yaml`));
         });
     }
 

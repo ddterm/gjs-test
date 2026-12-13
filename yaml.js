@@ -71,6 +71,18 @@ const PRINTABLE_RE =
     /^[\t\n\r\x20-\x7e\xa0-\u2027\u202a-\ud7ff\ue000-\ufefe\uff00-\ufffd\u{10000}-\u{10ffff}]*$/u;
 
 /**
+ * Matches a line that starts with the YAML document end marker, ignoring leading whitespace.
+ *
+ * Presented fragments are embedded into TAP v13 diagnostic blocks, where every line is indented,
+ * and such a block ends at the first line matching `/^\s+.../`. So neither plain nor literal style
+ * may produce a line like that, or the block would be cut short.
+ *
+ * @see https://yaml.org/spec/1.2.2/#912-document-markers
+ * @see https://testanything.org/tap-version-13-specification.html
+ */
+const DOCUMENT_END_LINE_RE = /^[^\S\n]*\.\.\./mu;
+
+/**
  * Check whether a string can use plain style without changing its type or content.
  *
  * @param {string} value
@@ -91,6 +103,10 @@ function canUsePlainStyle(value) {
     /* A plain scalar must not begin with a document marker:
        https://yaml.org/spec/1.2.2/#912-document-markers */
     if (/^(?:---|\.\.\.)(?:\s|$)/u.test(value))
+        return false;
+
+    /* A plain scalar can start a line, where it must not look like the end of a TAP block. */
+    if (DOCUMENT_END_LINE_RE.test(value))
         return false;
 
     if (/:(?:\s|$)|\s#/u.test(value))
@@ -170,6 +186,10 @@ function quoteString(value) {
  */
 function canUseLiteralStyle(value, indentStep, indentation) {
     if (!value.includes('\n') || value.includes('\r') || !PRINTABLE_RE.test(value))
+        return false;
+
+    /* Every content line is indented, so it must not look like the end of a TAP block. */
+    if (DOCUMENT_END_LINE_RE.test(value))
         return false;
 
     /* A root scalar with no non-break content leaves the block scalar's indentation undetermined,
