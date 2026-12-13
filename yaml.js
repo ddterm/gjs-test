@@ -16,6 +16,10 @@
  * objects. Will be used to replace nodes with aliases, and will be populated with new nodes that
  * have anchors. Passing `null` here will disable aliasing. By default, a new scope is allocated.
  * If rendering throws, the scope may be left partially updated.
+ * @property {Node[]} [parents] - Nodes whose presentation is in progress, from the root of the
+ * tree to the node that is being presented. Maintained by {@link Node.toYaml}(), so that nodes can
+ * detect that they are being presented again. By default, a new array is allocated. If rendering
+ * throws, it may be left partially updated.
  * @see https://yaml.org/spec/1.2.2/#3222-anchors-and-aliases
  * @see https://yaml.org/spec/1.2.2/#61-indentation-spaces
  */
@@ -26,7 +30,12 @@
  * @param {PresentationOptions} options
  * @returns {Required<PresentationOptions>}
  */
-function normalizeOptions({indentStep = '  ', indentation = '', aliasScope = new Map()}) {
+function normalizeOptions({
+    indentStep = '  ',
+    indentation = '',
+    aliasScope = new Map(),
+    parents = [],
+}) {
     if (typeof indentStep !== 'string' || !/^ +$/u.test(indentStep))
         throw new RangeError(`YAML indentation step must be a string of spaces, got: ${indentStep}`);
 
@@ -36,7 +45,10 @@ function normalizeOptions({indentStep = '  ', indentation = '', aliasScope = new
     if (aliasScope !== null && !(aliasScope instanceof Map))
         throw new TypeError(`aliasScope expected to be a Map instance, got ${aliasScope} instead`);
 
-    return {indentStep, indentation, aliasScope};
+    if (!Array.isArray(parents))
+        throw new TypeError(`parents expected to be an array, got ${parents} instead`);
+
+    return {indentStep, indentation, aliasScope, parents};
 }
 
 /**
@@ -350,13 +362,12 @@ export class Node {
     /**
      * Check if an alias should be used to present the node.
      *
-     * @param {Map<string, Node> | null} scope - Mapping of anchor names to already processed nodes.
-     * If the node has an anchor, it will be inserted into the map.
+     * @param {Required<PresentationOptions>} options - Presentation options.
      * @returns {boolean} - `true` if the node must be replaced with an alias.
      * @protected
      */
-    shouldAlias(scope) {
-        return Boolean(this.anchor && scope?.get(this.anchor) === this);
+    shouldAlias(options) {
+        return Boolean(this.anchor && options.aliasScope?.get(this.anchor) === this);
     }
 
     /**
@@ -379,17 +390,21 @@ export class Node {
      */
     toYaml(options = {}) {
         const normalizedOptions = normalizeOptions(options);
-        const {aliasScope, indentation} = normalizedOptions;
+        const {aliasScope, indentation, parents} = normalizedOptions;
         const {anchor, comment} = this;
 
         if (anchor) {
-            if (this.shouldAlias(aliasScope))
+            if (this.shouldAlias(normalizedOptions))
                 return `*${anchor}`; /* Comments aren't duplicated on aliases */
 
             aliasScope?.set(anchor, this);
         }
 
+        parents.push(this);
+
         const yaml = this.presentContent(normalizedOptions);
+
+        parents.pop();
 
         if (comment === null)
             return yaml;
@@ -458,7 +473,7 @@ export class Node {
     asKey(options) {
         const normalizedOptions = normalizeOptions(options);
         const ownOptions = this.childOptions(normalizedOptions);
-        const alias = this.shouldAlias(ownOptions.aliasScope);
+        const alias = this.shouldAlias(ownOptions);
         const content = this.toYaml(ownOptions);
 
         if (!alias && this.canBeSimpleKey()) {
