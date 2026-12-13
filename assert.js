@@ -64,7 +64,6 @@ export class AssertionError extends Error {
  *
  * @param {unknown} actual - The actual value to check.
  * @param {Matcher} matcher - The condition to check.
- * @throws {Error} Error with the description of the failure if the check has failed.
  */
 export function assertThat(actual, matcher) {
     const {ok, message = 'Assertion error', ...params} = matcher(actual);
@@ -108,7 +107,6 @@ export class SnapshotDirectory {
      *
      * @param {string | GLib.Uri} baseUrl - URL of the snapshot directory.
      * @param {boolean} update - Update mismatching snapshots instead of failing the test.
-     * @throws {Error | GLib.Error} When baseUrl is invalid.
      */
     constructor(baseUrl, update = false) {
         if (!(baseUrl instanceof GLib.Uri))

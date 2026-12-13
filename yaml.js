@@ -25,7 +25,6 @@
  *
  * @param {PresentationOptions} options
  * @returns {Required<PresentationOptions>}
- * @throws {RangeError | TypeError} When any options are not valid.
  */
 function normalizeOptions({indentStep = '  ', indentation = '', aliasScope = new Map()}) {
     if (typeof indentStep !== 'string' || !/^ +$/u.test(indentStep))
@@ -224,7 +223,6 @@ export class Node {
     /**
      * @param {unknown} name
      * @returns {string | null}
-     * @throws {Error} When the name is not valid.
      * @see https://yaml.org/spec/1.2.2/#rule-ns-anchor-char
      * @see https://yaml.org/spec/1.2.2/#rule-ns-anchor-name
      */
@@ -247,7 +245,6 @@ export class Node {
     /**
      * @param {unknown} comment
      * @returns {string | null}
-     * @throws {TypeError | Error} When the comment is not valid.
      * @see https://yaml.org/spec/1.2.2/#rule-nb-char
      */
     static #validateComment(comment) {
@@ -524,7 +521,6 @@ export class Scalar extends Node {
 
     /**
      * @param {unknown} value
-     * @throws {TypeError} If the value isn't acceptable for a scalar node.
      */
     static #validateValue(value) {
         if (value !== null && !['string', 'number', 'bigint', 'boolean'].includes(typeof value))

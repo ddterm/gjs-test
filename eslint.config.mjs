@@ -162,6 +162,7 @@ export default defineConfig([
             'jsdoc/informative-docs': 'off',
             'jsdoc/require-example': 'off',
             'jsdoc/require-file-overview': 'off',
+            'jsdoc/require-throws': 'off',
             'jsdoc/require-rejects': 'off',
             'jsdoc/require-yields': 'off',
             '@typescript-eslint/only-throw-error': ['error', {
