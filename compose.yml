@@ -46,7 +46,7 @@ services:
 
   almalinux-10:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/almalinux-10:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/almalinux-10:2026.12.13.0@sha256:1cda97e5f3fdc14197e7120dbca8e20ece5f17c6bcd33b9e6e3a04bae41b940e
     environment:
       BUILD_DIR: build-almalinux-10
 
