@@ -40,6 +40,12 @@
     {
       "groupName": "girs monorepo",
       "matchSourceUrls": ["https://github.com/gjsify/types"]
+    },
+    {
+      "groupName": "GNOME Shell images",
+      "matchPackageNames": [
+        "ghcr.io/ddterm/gnome-shell-image/*"
+      ]
     }
   ]
 }
