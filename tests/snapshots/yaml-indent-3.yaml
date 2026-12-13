@@ -52,13 +52,15 @@ literal strings:
    clip final break: |
       first line
       second line
-   keep final breaks: |+
-      first line
-
    # a comment after a block scalar
    # second line
-   only a line break: |+
-
+   keep final breaks: "first line\n\n"
+   only a line break: "\n"
+   empty line: "first line\n\nsecond line"
+   line of spaces: "first line\n  \nsecond line"
+   line of tabs: "first line\n\t\nsecond line"
+   leading empty line: "\nsecond line"
+   trailing line of spaces: "first line\n  "
    leading spaces: |3-
         indented
         content

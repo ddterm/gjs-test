@@ -47,9 +47,15 @@ const ALLOWED_CHARS_RE =
  */
 function read(url) {
     const source = readFileSync(new URL(url, import.meta.url), 'utf8');
+    const lines = source.split('\n');
+
+    /* The segment after the final line break is not a line. */
+    if (source.endsWith('\n'))
+        lines.pop();
 
     assert.match(source, ALLOWED_CHARS_RE);
     assert.doesNotMatch(source, /^\s*\.\.\./m);
+    assert.ok(lines.every(line => /\S/.test(line)));
 
     return source;
 }

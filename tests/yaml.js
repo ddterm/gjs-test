@@ -107,8 +107,8 @@ void new Suite(null, 'yaml', suite => {
 
             factory.createNode('timestamp', {comment: 'a commented key'});
 
-            const keepFinalBreaksNode = factory.createNode(literalStrings.get('keep final breaks'));
-            keepFinalBreaksNode.comment = 'a comment after a block scalar\nsecond line';
+            const clipFinalBreakNode = factory.createNode(literalStrings.get('clip final break'));
+            clipFinalBreakNode.comment = 'a comment after a block scalar\nsecond line';
 
             factory.createNode('first', {comment: '\ncomment moved onto the next line'});
 
@@ -119,6 +119,7 @@ void new Suite(null, 'yaml', suite => {
             const yaml = `${node.toYaml({indentStep: ' '.repeat(indent)})}\n`;
 
             assertThat(/^\s*\.\.\./m.test(yaml), is(false));
+            assertThat(yaml.slice(0, -1).split('\n').every(line => /\S/u.test(line)), is(true));
             assertThat(yaml, snapshot.matches(`./yaml-indent-${indent}.yaml`));
         });
     }

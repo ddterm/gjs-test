@@ -192,14 +192,16 @@ function canUseLiteralStyle(value, indentStep, indentation) {
     if (DOCUMENT_END_LINE_RE.test(value))
         return false;
 
-    /* A root scalar with no non-break content leaves the block scalar's indentation undetermined,
-       so a following comment becomes part of the scalar. */
-    if (!/[^\n ]/u.test(value))
-        return indentation !== '' && !value.includes(' ');
+    const noFinalBreak = value.endsWith('\n') ? value.slice(0, -1) : value;
+
+    /* A blank content line would be presented as an empty or whitespace-only line.
+       Such lines break Meson's TAP parser before Meson 1.12.0 */
+    if (/^[^\S\n]*$/mu.test(noFinalBreak))
+        return false;
 
     /* An indentation indicator is required when content starts with spaces. js-yaml mishandles that
        construct for a root scalar, so use quoted style there. */
-    if (!/^\n*[ \t]/u.test(value))
+    if (!/^[ \t]/u.test(value))
         return true;
 
     return indentation !== '' && indentStep.length <= 9;
@@ -215,28 +217,15 @@ function canUseLiteralStyle(value, indentStep, indentation) {
  */
 function literalString(value, indentStep, indentation) {
     const contentIndent = indentation + indentStep;
-    const lines = value.split('\n');
-    let trailingBreaks = 0;
+    const noFinalBreak = value.endsWith('\n') ? value.slice(0, -1) : value;
+    const content = noFinalBreak.replaceAll('\n', `\n${contentIndent}`);
 
-    while (value.at(-1 - trailingBreaks) === '\n')
-        trailingBreaks++;
+    /* canUseLiteralStyle guarantees that no content line is blank, and that the value ends with at
+       most one line break. */
+    const indentationIndicator = /^[ \t]/u.test(value) ? String(indentStep.length) : '';
+    const chompingIndicator = value.endsWith('\n') ? '' : '-';
 
-    const indentationIndicator = /^\n*[ \t]/u.test(value) ? String(indentStep.length) : '';
-    let chompingIndicator;
-
-    if (trailingBreaks === 0)
-        chompingIndicator = '-';
-    else if (trailingBreaks === 1 && value.length > 1)
-        chompingIndicator = '';
-    else
-        chompingIndicator = '+';
-
-    if (trailingBreaks > 0)
-        lines.pop();
-
-    const content = lines.map(line => line ? `${contentIndent}${line}` : '');
-
-    return [`|${indentationIndicator}${chompingIndicator}`, ...content].join('\n');
+    return `|${indentationIndicator}${chompingIndicator}\n${contentIndent}${content}`;
 }
 
 /**
