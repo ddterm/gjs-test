@@ -45,9 +45,8 @@
         "lint:tsc:node": "tsc -p ./tsconfig.node.json",
         "lint:tsc": "run-s -c lint:tsc:*",
         "lint:eslint": "eslint",
-        "lint:samples:inspect": "node --test tests/inspect-samples.test.mjs",
-        "lint:samples:yaml": "node --test tests/yaml-samples.test.mjs",
-        "lint:samples": "run-s -c lint:samples:*",
+        "lint:samples": "node --test",
+        "lint:typedoc": "run-s \"doc:typedoc -- {@}\" -- --emit none --treatWarningsAsErrors",
         "lint": "run-s -c lint:*",
         "doc:typedoc": "typedoc",
         "doc": "run-s doc:*"
