@@ -25,28 +25,32 @@
  */
 
 /**
- * Validate and normalize presentation options.
- *
  * @param {PresentationOptions} options
  * @returns {Required<PresentationOptions>}
  */
-function normalizeOptions({
-    indentStep = '  ',
-    indentation = '',
-    aliasScope = new Map(),
-    parents = [],
-}) {
+function normalizeOptions(options) {
+    const {
+        indentStep = '  ',
+        indentation = '',
+        aliasScope = new Map(),
+        parents = [],
+        ...unexpected
+    } = options;
+
+    if (Object.keys(unexpected).length > 0)
+        throw new TypeError(`Unexpected options: ${JSON.stringify(unexpected)}`);
+
     if (typeof indentStep !== 'string' || !/^ +$/u.test(indentStep))
-        throw new RangeError(`YAML indentation step must be a string of spaces, got: ${indentStep}`);
+        throw new TypeError(`Expected 'indentStep' to be a string of spaces, got: ${indentStep}`);
 
     if (typeof indentation !== 'string' || !/^ *$/u.test(indentation))
-        throw new TypeError(`YAML indentation must be a string of spaces, got: ${indentation}`);
+        throw new TypeError(`Expected 'indentation' to be a string of spaces, got: ${indentation}`);
 
     if (aliasScope !== null && !(aliasScope instanceof Map))
-        throw new TypeError(`aliasScope expected to be a Map instance, got ${aliasScope} instead`);
+        throw new TypeError(`Expected 'aliasScope' to be a Map instance or null, got: ${aliasScope}`);
 
     if (!Array.isArray(parents))
-        throw new TypeError(`parents expected to be an array, got ${parents} instead`);
+        throw new TypeError(`Expected 'parents' to be an array, got ${parents} instead`);
 
     return {indentStep, indentation, aliasScope, parents};
 }
