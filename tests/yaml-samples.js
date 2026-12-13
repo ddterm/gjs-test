@@ -79,6 +79,7 @@ export const main = new Map(Object.entries({
         'negative infinity': -Infinity,
         'negative zero': -0,
         'bigint': 123456789012345678901234567890n,
+        'date': new Date('2026-11-01T12:34:56.789Z'),
     })),
     sequences: new Map(Object.entries({
         empty: [],

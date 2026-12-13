@@ -8,6 +8,7 @@ import {suite, test} from 'node:test';
 
 import {
     CORE_SCHEMA, YAML11_SCHEMA, defineScalarTag, intCoreTag, intYaml11Tag, load, realMapTag,
+    timestampTag,
 } from 'js-yaml';
 
 import {parse} from 'yaml';
@@ -60,13 +61,14 @@ function parseYaml(url, schema) {
     return /** @type {unknown} */ (parse(
         read(url),
         (_key, value) => typeof value === 'bigint' ? fromBigInt(value) : value,
-        {mapAsMap: true, intAsBigInt: true, schema}
+        /* Timestamps aren't in the core schema, but the samples include dates */
+        {mapAsMap: true, intAsBigInt: true, schema, customTags: ['timestamp']}
     ));
 }
 
 const JS_YAML_SCHEMAS = {
     'yaml-1.1': YAML11_SCHEMA.withTags(bigIntTag(intYaml11Tag), realMapTag),
-    'core': CORE_SCHEMA.withTags(bigIntTag(intCoreTag), realMapTag),
+    'core': CORE_SCHEMA.withTags(bigIntTag(intCoreTag), realMapTag, timestampTag),
 };
 
 /**

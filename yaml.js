@@ -522,7 +522,7 @@ export class Node {
 }
 
 /**
- * @typedef {string | number | bigint | boolean | null} ScalarValue
+ * @typedef {string | number | bigint | boolean | null | Date} ScalarValue
  * A value that can be represented by a YAML scalar.
  */
 
@@ -530,7 +530,8 @@ export class Node {
  * A YAML scalar node.
  *
  * Strings automatically use plain, quoted, or literal style. Other supported values are booleans,
- * null, numbers (including NaN and infinities), and bigints.
+ * null, numbers (including NaN and infinities), bigints, and dates with years in the 0000-9999
+ * range.
  *
  * @see https://yaml.org/spec/1.2.2/#3231-node-styles
  * @see https://yaml.org/spec/1.2.2/#1021-tags
@@ -540,10 +541,33 @@ export class Scalar extends Node {
 
     /**
      * @param {unknown} value
+     * @returns {ScalarValue}
      */
     static #validateValue(value) {
-        if (value !== null && !['string', 'number', 'bigint', 'boolean'].includes(typeof value))
+        if (value instanceof Date) {
+            /* Same as toISOString() */
+            if (Number.isNaN(value.getTime()))
+                throw new RangeError('Invalid time value');
+
+            /* Other years are spelled in the extended ISO 8601 format that no YAML timestamp tag
+               matches, so such dates couldn't be read back as timestamps. */
+            const year = value.getUTCFullYear();
+
+            if (year < 0 || year > 9999)
+                throw new RangeError(`Date year out of range: ${year}`);
+
+            return new Date(value);
+        }
+
+        if (value !== null &&
+            typeof value !== 'string' &&
+            typeof value !== 'number' &&
+            typeof value !== 'boolean' &&
+            typeof value !== 'bigint'
+        )
             throw new TypeError(`Unsupported YAML scalar value: ${String(value)}`);
+
+        return value;
     }
 
     /**
@@ -559,9 +583,7 @@ export class Scalar extends Node {
      * Set JS value represented by the node.
      */
     set value(value) {
-        Scalar.#validateValue(value);
-
-        this.#value = value;
+        this.#value = Scalar.#validateValue(value);
     }
 
     /**
@@ -573,9 +595,7 @@ export class Scalar extends Node {
     constructor(value, options = {}) {
         super(options);
 
-        Scalar.#validateValue(value);
-
-        this.#value = value;
+        this.#value = Scalar.#validateValue(value);
     }
 
     /**
@@ -597,6 +617,11 @@ export class Scalar extends Node {
 
             return `${prefix}${quoteString(value)}`;
         }
+
+        /* Timestamps are not part of the core schema: they resolve implicitly only with the YAML
+           1.1 !!timestamp tag. */
+        if (value instanceof Date)
+            return `${prefix}${value.toISOString()}`;
 
         /* Non-string scalars use spellings that resolve back to the intended types under the core
            schema: https://yaml.org/spec/1.2.2/#1032-tag-resolution */
