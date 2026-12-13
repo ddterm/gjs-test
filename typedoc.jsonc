@@ -14,5 +14,8 @@
     },
     "validation": {
         "notDocumented": true
-    }
+    },
+    "intentionallyNotDocumented": [
+        "assert.js.Matcher.__type.[matcherSymbol]"
+    ]
 }

@@ -8,18 +8,88 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 
 /**
- * @callback Matcher A function that checks if the actual value meets some condition.
- * @param {unknown} actual - The actual value to check.
- * @returns {MatchResult} The conclusion of the check.
- */
-
-/**
  * @typedef MatchResult A result of the check.
  * @property {boolean} ok - Whether the check succeeded.
  * @property {string} [message] - If the check has failed, the description of the failure.
  * @property {unknown} [expected] - Expected value.
  * @property {unknown} [actual] - Actual value.
  */
+
+const MATCH_RESULT_PROPERTIES = ['ok', 'message', 'expected', 'actual'];
+
+/**
+ * @param {unknown} value
+ * @returns {asserts value is MatchResult}
+ */
+function checkMatchResult(value) {
+    if (typeof value !== 'object' || value === null)
+        throw new TypeError(`Match result must be an object, got: ${value}`);
+
+    if (!('ok' in value) || typeof value.ok !== 'boolean')
+        throw new TypeError('Match result must contain a boolean property "ok"');
+
+    if ('message' in value && typeof value.message !== 'string')
+        throw new TypeError(`Match result message, when present, must be a string, got: ${value.message}`);
+
+    for (const key in value) {
+        if (!MATCH_RESULT_PROPERTIES.includes(key))
+            throw new TypeError(`Match result contains unexpected property: ${key}`);
+    }
+}
+
+const matcherSymbol = Symbol('matcher');
+
+/**
+ * @callback MatcherFunction
+ * A function that checks if the actual value meets some condition.
+ * Wrap it with {@link matcher} to use in {@link assertThat}.
+ * @param {unknown} actual - The actual value to check.
+ * @returns {MatchResult} The conclusion of the check.
+ */
+
+/**
+ * @typedef {MatcherFunction & {[matcherSymbol]: true}} Matcher
+ * A {@link MatcherFunction} branded for runtime type checks.
+ */
+
+/**
+ * Check if the provided object is a branded {@link Matcher} at runtime.
+ *
+ * @param {unknown} fn - The object to check.
+ * @returns {fn is Matcher} Whether `fn` is a {@link Matcher}.
+ */
+export function isMatcher(fn) {
+    return typeof fn === 'function' && matcherSymbol in fn && fn[matcherSymbol] === true;
+}
+
+/**
+ * Wrap a {@link MatcherFunction} with runtime type checks.
+ *
+ * @param {MatcherFunction} fn - The function to wrap.
+ * @returns {Matcher} A wrapper that ensures the return value is a {@link MatchResult},
+ * and is accepted by {@link isMatcher}.
+ */
+export function matcher(fn) {
+    if (typeof fn !== 'function')
+        throw new TypeError(`Argument must be a function, got: ${fn}`);
+
+    if (fn.length !== 1)
+        throw new TypeError('Matcher function must accept exactly 1 argument');
+
+    /**
+     * @param {unknown} actual
+     * @returns {MatchResult}
+     */
+    const wrapper = actual => {
+        const result = fn(actual);
+
+        checkMatchResult(result);
+
+        return result;
+    };
+
+    return Object.assign(wrapper, /** @type {const} */ ({[matcherSymbol]: true}));
+}
 
 /**
  * Thrown when an assertion fails.
@@ -41,20 +111,26 @@ export class AssertionError extends Error {
      * @param {unknown} [params.actual] - Actual value.
      */
     constructor(params) {
-        super(params.message);
+        const {message, expected, actual, ...unexpected} = params;
+        const unexpectedKeys = Object.keys(unexpected);
+
+        if (unexpectedKeys.length > 0)
+            throw new TypeError(`Unexpected arguments: ${JSON.stringify(unexpectedKeys)}`);
+
+        super(message);
 
         if ('expected' in params) {
             /**
              * Expected value.
              */
-            this.expected = params.expected;
+            this.expected = expected;
         }
 
         if ('actual' in params) {
             /**
              * Actual value.
              */
-            this.actual = params.actual;
+            this.actual = actual;
         }
     }
 }
@@ -65,7 +141,11 @@ export class AssertionError extends Error {
  * @param {unknown} actual - The actual value to check.
  * @param {Matcher} matcher - The condition to check.
  */
+// eslint-disable-next-line no-shadow
 export function assertThat(actual, matcher) {
+    if (!isMatcher(matcher))
+        throw new TypeError('assertThat() expects a matcher as the second argument');
+
     const {ok, message = 'Assertion error', ...params} = matcher(actual);
 
     if (!ok)
@@ -80,7 +160,7 @@ export function assertThat(actual, matcher) {
  * using Object.is().
  */
 export function is(expected) {
-    return actual => {
+    return matcher(actual => {
         const ok = Object.is(expected, actual);
 
         if (ok)
@@ -92,7 +172,7 @@ export function is(expected) {
             expected,
             actual,
         };
-    };
+    });
 }
 
 /**
@@ -197,7 +277,7 @@ export class SnapshotDirectory {
      * of the file.
      */
     matches(url) {
-        return actual => {
+        return matcher(actual => {
             const fileUrl = this.#baseUrl.parse_relative(url, GLib.UriFlags.NONE);
             const file = Gio.File.new_for_uri(fileUrl.to_string());
             let expected = null;
@@ -230,6 +310,6 @@ export class SnapshotDirectory {
             );
 
             return {ok: true};
-        };
+        });
     }
 }
