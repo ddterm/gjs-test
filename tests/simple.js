@@ -37,8 +37,8 @@ function sanitizeStacks(str) {
     );
 }
 
-void new Suite(null, 'simple', suite => {
-    suite.test('empty', async () => { /* empty */ });
+void new Suite(null, 'simple', function (suite) {
+    this.test('empty', async () => { /* empty */ });
 
     suite.test('passing assertion', () => {
         assertThat(true, is(true));
@@ -49,18 +49,18 @@ void new Suite(null, 'simple', suite => {
         const output = [];
         const testReporter = new TapReporter(output.push.bind(output));
 
-        await new Suite(null, 'Test suite', testSuite => {
-            testSuite.test('empty', async () => { /* empty */ });
+        await new Suite(null, 'Test suite', function ({test}) {
+            this.test('empty', async () => { /* empty */ });
 
-            testSuite.test('passing assertion', () => {
+            test('passing assertion', () => {
                 assertThat(true, is(true));
             });
 
-            testSuite.test('failing assertion', () => {
+            test('failing assertion', () => {
                 assertThat(false, is(true));
             });
 
-            testSuite.test('throws', () => {
+            test('throws', () => {
                 const jsError = new Error('JS error');
 
                 Object.assign(jsError, {

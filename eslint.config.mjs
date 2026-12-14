@@ -170,6 +170,8 @@ export default defineConfig([
             }],
             '@typescript-eslint/restrict-template-expressions': 'off',
             '@typescript-eslint/no-base-to-string': 'off',
+            'no-invalid-this': 'off',
+            '@typescript-eslint/no-invalid-this': 'off',
         },
         languageOptions: {
             parserOptions: {

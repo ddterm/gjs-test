@@ -13,6 +13,61 @@ import System from 'system';
 import {TapReporter} from './reporter.js';
 
 /**
+ * @callback TestCallback - The function that implements a test.
+ * @param {Test} this - The test.
+ * @param {TestApi} test - The test API.
+ * @returns {void | Promise<void>} No return value.
+ */
+
+/**
+ * @callback SuiteCallback - The function that populates a suite.
+ * @param {Suite} this - The suite.
+ * @param {SuiteApi} suite - The suite API.
+ * @returns {void} No return value.
+ */
+
+/**
+ * @typedef TestApi - The interface passed to {@link TestCallback}.
+ * Implemented by {@link Test}.
+ * @property {string} name - Short name of the test.
+ * @property {string} fullName - Full name of the test.
+ */
+
+/**
+ * @typedef SuiteApi - The interface passed to {@link SuiteCallback}.
+ * Implemented by {@link Suite}.
+ * @property {string} name - Short name of the suite.
+ * @property {string} fullName - Full name of the suite.
+ * @property {function(string, TestCallback): void} test - Add a test.
+ * See {@link Suite#test}.
+ * @property {function(string, SuiteCallback): void} suite - Add a nested suite.
+ * See {@link Suite#suite}.
+ */
+
+/**
+ * Create a proxy that binds methods to the underlying object when they are accessed.
+ *
+ * @template {object} T - The type of the wrapped object.
+ * @param {T} target - The object to wrap.
+ * @returns {T} A proxy around the object that binds all accessed methods.
+ * @remarks
+ * Binding to the underlying object is required because #private fields are not accessible
+ * through a proxy.
+ */
+function bindMethods(target) {
+    return new Proxy(target, {
+        get(object, prop) {
+            const value = /** @type {unknown} */ (Reflect.get(object, prop));
+
+            if (prop === 'constructor' || typeof value !== 'function')
+                return value;
+
+            return /** @type {unknown} */ (value.bind(object));
+        },
+    });
+}
+
+/**
  * A base class for tests and test suites.
  */
 export class Node {
@@ -66,6 +121,8 @@ export class Node {
 
 /**
  * A test.
+ *
+ * @implements {TestApi}
  */
 export class Test extends Node {
     #fn;
@@ -76,8 +133,7 @@ export class Test extends Node {
      *
      * @param {Suite | null} parent - The suite that contains this test.
      * @param {string} name - Test name.
-     * @param {function(this: Test, Test): void | Promise<void>} fn - The function that
-     * implements the test.
+     * @param {TestCallback} fn - The function that implements the test.
      */
     constructor(parent, name, fn) {
         super(name, parent);
@@ -96,7 +152,7 @@ export class Test extends Node {
         if (this.#running)
             throw new Error('Recursive Test.run() calls are not allowed');
 
-        /** @type {function(this: Test, Test): unknown} */
+        /** @type {function(this: Test, TestApi): unknown} */
         const unknownFn = this.#fn;
         let result;
 
@@ -104,7 +160,7 @@ export class Test extends Node {
 
         try {
             reporter.testStart(this);
-            result = await Promise.resolve(this).then(unknownFn.bind(this));
+            result = await Promise.resolve(bindMethods(this)).then(unknownFn.bind(this));
 
             if (result !== undefined)
                 throw new Error(`Test function must not return a value, but it returned ${result}`);
@@ -120,6 +176,8 @@ export class Test extends Node {
 
 /**
  * A collection of tests and other suites.
+ *
+ * @implements {SuiteApi}
  */
 export class Suite extends Node {
     #populated = false;
@@ -133,17 +191,17 @@ export class Suite extends Node {
      *
      * @param {Suite | null} parent - The suite that contains this suite.
      * @param {string} name - Suite name.
-     * @param {function(this: Suite, Suite): void} fn - The function that populates the suite.
+     * @param {SuiteCallback} fn - The function that populates the suite.
      */
     constructor(parent, name, fn) {
         super(name, parent);
 
-        /** @type {function(this: Suite, Suite): unknown} */
+        /** @type {function(this: Suite, SuiteApi): unknown} */
         const unknownFn = fn;
         let result;
 
         try {
-            result = unknownFn.call(this, this);
+            result = unknownFn.call(this, bindMethods(this));
         } finally {
             this.#populated = true;
         }
@@ -159,7 +217,7 @@ export class Suite extends Node {
      * Add a test.
      *
      * @param {string} name - Test name.
-     * @param {function(Test): void | Promise<void>} fn - The function that implements the test.
+     * @param {TestCallback} fn - The function that implements the test.
      * @returns {void}
      */
     test(name, fn) {
@@ -179,7 +237,7 @@ export class Suite extends Node {
      * Add a nested test suite.
      *
      * @param {string} name - Test suite name.
-     * @param {function(Suite): void} fn - The function that populates the suite.
+     * @param {SuiteCallback} fn - The function that populates the suite.
      * @returns {void}
      */
     suite(name, fn) {
