@@ -17,7 +17,14 @@ import {AnchorTable, inspect, inspectKeys, ObjectRepr} from './inspect.js';
  */
 export class Reporter {
     /**
-     * Called when a test run starts.
+     * Called before test discovery to reset the reporter state.
+     */
+    reset() {
+        // The default implementation does nothing
+    }
+
+    /**
+     * Called when tests start running, after discovery has finished.
      */
     start() {
         // The default implementation does nothing
@@ -27,6 +34,16 @@ export class Reporter {
      * Called when a test run ends.
      */
     end() {
+        // The default implementation does nothing
+    }
+
+    /**
+     * Called for every test during the discovery phase, before any tests start running.
+     *
+     * @param {Test} test - The test.
+     */
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    discover(test) {
         // The default implementation does nothing
     }
 
@@ -66,6 +83,7 @@ export class TapReporter extends Reporter {
     /** @type {Print} */
     #print;
     #test_point_id = 0;
+    #planned_test_count = 0;
 
     /**
      * Create a new TapReporter object.
@@ -94,23 +112,32 @@ export class TapReporter extends Reporter {
     }
 
     /**
-     * Prints TAP version line.
-     *
+     * @inheritdoc
      * @override
-     * @see https://testanything.org/tap-specification.html#the-version
      */
-    start() {
-        this.#print('TAP version 13');
+    reset() {
+        this.#test_point_id = 0;
+        this.#planned_test_count = 0;
     }
 
     /**
-     * Prints the test plan.
+     * Prints TAP version line and the test plan.
      *
      * @override
+     * @see https://testanything.org/tap-specification.html#the-version
      * @see https://testanything.org/tap-specification.html#the-plan
      */
-    end() {
-        this.#print(`1..${this.#test_point_id}`);
+    start() {
+        this.#print('TAP version 13');
+        this.#print(`1..${this.#planned_test_count}`);
+    }
+
+    /**
+     * @inheritdoc
+     * @override
+     */
+    discover() {
+        this.#planned_test_count += 1;
     }
 
     /**
@@ -308,7 +335,7 @@ export class AllureReporter extends Reporter {
      * @inheritdoc
      * @override
      */
-    start() {
+    reset() {
         this.#results.clear();
     }
 
@@ -317,11 +344,33 @@ export class AllureReporter extends Reporter {
      * @override
      * @param {Test} test - The test.
      */
-    testStart(test) {
+    discover(test) {
         const result = new AllureTestResult(this.#dir, test);
 
         this.#results.set(test, result);
         result.sync();
+    }
+
+    /**
+     * @param {Test} test
+     * @returns {AllureTestResult}
+     */
+    #getResult(test) {
+        const result = this.#results.get(test);
+
+        if (!result)
+            throw new Error(`Internal error: test result object for ${test} not found`);
+
+        return result;
+    }
+
+    /**
+     * @inheritdoc
+     * @override
+     * @param {Test} test - The test.
+     */
+    testStart(test) {
+        this.#getResult(test).start();
     }
 
     /**
@@ -331,12 +380,7 @@ export class AllureReporter extends Reporter {
      * @param {unknown | null} result - Error if the test has failed, null - if it succeeded.
      */
     testEnd(test, result) {
-        const testResult = this.#results.get(test);
-
-        if (!testResult)
-            throw new Error(`Test result for ${test} not found: it looks like testStart() wasn't called for this test`);
-
-        testResult.finish(result);
+        this.#getResult(test).finish(result);
     }
 }
 
@@ -372,6 +416,20 @@ export class MultiReporter extends Reporter {
      * @inheritdoc
      * @override
      */
+    reset() {
+        for (const reporter of this.#reporters) {
+            try {
+                reporter.reset();
+            } catch (ex) {
+                logError(ex);
+            }
+        }
+    }
+
+    /**
+     * @inheritdoc
+     * @override
+     */
     start() {
         for (const reporter of this.#reporters) {
             try {
@@ -390,6 +448,21 @@ export class MultiReporter extends Reporter {
         for (const reporter of this.#reporters) {
             try {
                 reporter.end();
+            } catch (ex) {
+                logError(ex);
+            }
+        }
+    }
+
+    /**
+     * @inheritdoc
+     * @override
+     * @param {Test} test - The test.
+     */
+    discover(test) {
+        for (const reporter of this.#reporters) {
+            try {
+                reporter.discover(test);
             } catch (ex) {
                 logError(ex);
             }

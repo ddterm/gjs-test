@@ -6,6 +6,7 @@
   "fullName": "Test suite / passing assertion",
   "status": "passed",
   "stage": "finished",
+  "start": 0,
   "stop": 0,
   "labels": [
     {
@@ -20,6 +21,5 @@
       "name": "suite",
       "value": "Test suite"
     }
-  ],
-  "start": 0
+  ]
 }

@@ -1,3 +1,5 @@
+TAP version 13
+1..4
 ok 1 - Test suite / empty
 ok 2 - Test suite / passing assertion
 not ok 3 - Test suite / failing assertion

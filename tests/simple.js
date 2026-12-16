@@ -89,8 +89,13 @@ void new Suite(null, 'simple', function (suite) {
         /** @type {string[]} */
         const output = [];
         const testReporter = new TapReporter(output.push.bind(output));
+        const mock = mockSuite();
 
-        await mockSuite().run(testReporter);
+        testReporter.reset();
+        mock.discover(testReporter);
+        testReporter.start();
+        await mock.run(testReporter);
+        testReporter.end();
 
         assertThat(
             sanitizeStacks(output.join('\n')),
@@ -103,7 +108,34 @@ void new Suite(null, 'simple', function (suite) {
         const dir = Gio.File.new_for_path(resultsDir);
 
         try {
-            await mockSuite().run(new AllureReporter(resultsDir));
+            const testReporter = new AllureReporter(resultsDir);
+            const mock = mockSuite();
+
+            testReporter.reset();
+            mock.discover(testReporter);
+            testReporter.start();
+
+            /** @type {unknown[]} */
+            const scheduled = [];
+
+            for (const info of dir.enumerate_children(
+                Gio.FILE_ATTRIBUTE_STANDARD_NAME,
+                Gio.FileQueryInfoFlags.NONE,
+                null
+            )) {
+                const [contents] = dir.get_child(info.get_name()).load_bytes(null);
+                const json = new TextDecoder().decode(contents.toArray());
+                const parsed = /** @type {unknown} */ (JSON.parse(json));
+                const result = /** @type {Record<string, unknown>} */ (parsed);
+
+                assertThat(result['stage'], is('scheduled'));
+                scheduled.push(result);
+            }
+
+            assertThat(scheduled.length, is(4));
+
+            await mock.run(testReporter);
+            testReporter.end();
 
             for (const info of dir.enumerate_children(
                 Gio.FILE_ATTRIBUTE_STANDARD_NAME,

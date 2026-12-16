@@ -125,6 +125,19 @@ export class Node {
     }
 
     /**
+     * Notify the reporter about the existence of this test, or, for suite, about tests in the suite
+     * and nested suites.
+     *
+     * @abstract
+     * @param {Reporter} reporter - The Reporter to notify about discovered tests.
+     * @returns {void}
+     */
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    discover(reporter) {
+        throw new TypeError('Not implemented in the base class');
+    }
+
+    /**
      * Run the test or suite.
      *
      * @abstract
@@ -157,6 +170,17 @@ export class Test extends Node {
         super(name, parent);
 
         this.#fn = fn;
+    }
+
+    /**
+     * Notify the reporter about the existence of this test.
+     *
+     * @override
+     * @param {Reporter} reporter - The Reporter to notify.
+     * @returns {void}
+     */
+    discover(reporter) {
+        reporter.discover(this);
     }
 
     /**
@@ -272,6 +296,18 @@ export class Suite extends Node {
     }
 
     /**
+     * Discover tests in the suite and its nested suites.
+     *
+     * @override
+     * @param {Reporter} reporter - The Reporter to notify about discovered tests.
+     * @returns {void}
+     */
+    discover(reporter) {
+        for (const child of this.#children)
+            child.discover(reporter);
+    }
+
+    /**
      * Run the test suite.
      *
      * @override
@@ -338,10 +374,14 @@ export class Suite extends Node {
         });
 
         app.connect('activate', () => {
-            reporter.start();
             app.hold();
 
-            this.run(reporter).finally(() => {
+            Promise.resolve().then(() => {
+                reporter.reset();
+                this.discover(reporter);
+                reporter.start();
+                return this.run(reporter);
+            }).finally(() => {
                 app.release();
                 reporter.end();
             }).catch(logError);
