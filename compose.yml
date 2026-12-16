@@ -28,7 +28,7 @@ x-common: &x-common
 services:
   gnome-sdk:
     <<: *x-common
-    image: quay.io/gnome_infrastructure/gnome-build-meta:sdk-nightly@sha256:18781fafc68c5a91ef2360220ef15c64fca7c6e2c098b04f35c825891c9985ea
+    image: quay.io/gnome_infrastructure/gnome-build-meta:sdk-nightly@sha256:bc469968beb3387ea365cc4aec4179ebfdac3985da9d7b315e29b0f63cfdffba
     environment:
       BUILD_DIR: build-gnome-sdk
 
