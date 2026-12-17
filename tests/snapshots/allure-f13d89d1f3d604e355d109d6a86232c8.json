@@ -1,0 +1,29 @@
+{
+  "uuid": "<uuid>",
+  "historyId": "f13d89d1f3d604e355d109d6a86232c8",
+  "testCaseId": "f13d89d1f3d604e355d109d6a86232c8",
+  "name": "throws",
+  "fullName": "Test suite / throws",
+  "status": "failed",
+  "statusDetails": {
+    "message": "Aggregate",
+    "trace": "&object0\nconstructor: &function0\n  name: AggregateError\nname: AggregateError\nmessage: Aggregate\nstack: |\n  mockSuite/</<@<baseUrl>/tests/simple.js:x:x\n  _init/Gio.Application.prototype.runAsync/</<@<GJS internal>\nfileName: <baseUrl>/tests/simple.js\nlineNumber: <line>\ncolumnNumber: <column>\nerrors: &object1\n  constructor: &function1\n    name: Array\n  '0': &object2\n    constructor: &function2\n      name: Error\n    self: *object2\n    symbol: &symbol0\n      description: Test symbol\n    nan: .nan\n    negativeInf: -.inf\n    randomNumber: 7\n    nullProto: &object3\n      constructor: &undefined null\n    bigNumber: &bigint0 42\n    undef: *undefined\n    name: Error\n    message: JS error\n    stack: |\n      mockSuite/</<@<baseUrl>/tests/simple.js:x:x\n      _init/Gio.Application.prototype.runAsync/</<@<GJS internal>\n    fileName: <baseUrl>/tests/simple.js\n    lineNumber: <line>\n    columnNumber: <column>\n  '1': &object4\n    constructor: &function3\n      name: GLib_FileError\n    message: Test GLib.Error\n    domain: g-file-error-quark\n    code: 24\n  length: 2"
+  },
+  "stage": "finished",
+  "stop": 0,
+  "labels": [
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "framework",
+      "value": "gjs-test"
+    },
+    {
+      "name": "suite",
+      "value": "Test suite"
+    }
+  ],
+  "start": 0
+}

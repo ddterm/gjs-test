@@ -4,8 +4,12 @@
 
 /** @module reporter.js */
 
-import {inspect} from './inspect.js';
+import GLib from 'gi://GLib';
 
+import {AssertionError} from './assert.js';
+import {AnchorTable, inspect, inspectKeys, ObjectRepr} from './inspect.js';
+
+/** @import {InspectOptions} from './inspect.js' */
 /** @import {Test} from './runner.js' */
 
 /**
@@ -141,6 +145,285 @@ export class TapReporter extends Reporter {
             this.#print(`  ---\n${yaml.replace(/^/mg, '  ')}\n  ...`);
         } catch (ex) {
             this.#print(`# ${TapReporter.#escape(String(ex), true)}`);
+        }
+    }
+}
+
+/**
+ * @param {unknown} value
+ * @param {InspectOptions} [options]
+ */
+function toYaml(value, options) {
+    try {
+        return inspect(value, options).toYaml();
+    } catch {
+        return String(value);
+    }
+}
+
+/**
+ * @param {unknown} error
+ */
+function errorDetails(error) {
+    /** @type {{message: string, trace?: string, expected?: string, actual?: string}} */
+    const result = {
+        message: (error instanceof Error || error instanceof GLib.Error ? error.message : null) ??
+            String(error),
+    };
+
+    if (!(error instanceof AssertionError)) {
+        result.trace = toYaml(error);
+        return result;
+    }
+
+    const anchors = new AnchorTable();
+
+    if ('expected' in error)
+        result.expected = toYaml(error.expected, {anchors});
+
+    if ('actual' in error)
+        result.actual = toYaml(error.actual, {anchors});
+
+    const trace = new ObjectRepr({anchors});
+
+    trace.populateAnchor(error);
+    trace.populateConstructor(error);
+    trace.populateProperties(error, obj => {
+        const keys = [...inspectKeys(obj)];
+
+        return keys.filter(key => key !== 'expected' && key !== 'actual');
+    });
+
+    result.trace = trace.toYaml();
+
+    return result;
+}
+
+/**
+ * A single test result in the Allure JSON format.
+ *
+ * @see https://allurereport.org/docs/how-it-works-test-result-file/
+ * @see https://allurereport.org/docs/how-it-works-test-identifiers/
+ */
+class AllureTestResult {
+    /** @type {string} */
+    #path;
+    /** @type {Record<string, unknown>} */
+    #data;
+
+    /**
+     * @param {string} directory
+     * @param {Test} test
+     */
+    constructor(directory, test) {
+        const uuid = GLib.uuid_string_random();
+        const testCaseId = GLib.compute_checksum_for_data(
+            GLib.ChecksumType.MD5,
+            test.path.join('\0')
+        );
+
+        this.#path = GLib.build_filenamev([directory, `${uuid}-result.json`]);
+        this.#data = {
+            uuid,
+            historyId: testCaseId,
+            testCaseId,
+            name: test.name,
+            fullName: test.fullName,
+            status: 'unknown',
+            statusDetails: undefined,
+            stage: 'scheduled',
+            start: undefined,
+            stop: undefined,
+            labels: [
+                {name: 'language', value: 'javascript'},
+                {name: 'framework', value: 'gjs-test'},
+                ...test.parent ? [{name: 'suite', value: test.parent.fullName}] : [],
+            ],
+        };
+    }
+
+    start() {
+        this.#data['stage'] = 'running';
+        this.#data['start'] = Date.now();
+        this.sync();
+    }
+
+    /**
+     * @param {unknown | null} result
+     */
+    finish(result) {
+        this.#data['status'] = result === null ? 'passed' : 'failed';
+        this.#data['statusDetails'] = result === null ? undefined : errorDetails(result);
+        this.#data['stage'] = 'finished';
+        this.#data['stop'] = Date.now();
+        this.sync();
+    }
+
+    sync() {
+        GLib.file_set_contents_full(
+            this.#path,
+            JSON.stringify(this.#data, null, 2),
+            GLib.FileSetContentsFlags.CONSISTENT,
+            0o666
+        );
+    }
+}
+
+/**
+ * Writes test results in the format used by Allure Report.
+ *
+ * Each result is stored in a separate `{uuid}-result.json` file inside the output directory.
+ *
+ * @augments Reporter
+ * @see https://allurereport.org/docs/how-it-works-test-result-file/
+ * @see https://allurereport.org/docs/v3/generate-report/
+ */
+export class AllureReporter extends Reporter {
+    /** @type {string} */
+    #dir;
+    /** @type {Map<Test, AllureTestResult>} */
+    #results = new Map();
+
+    /**
+     * Create a new AllureReporter.
+     *
+     * @param {string} outputDirectory - The directory where the result files will be written.
+     * It will be created if it does not exist.
+     */
+    constructor(outputDirectory) {
+        super();
+
+        this.#dir = GLib.canonicalize_filename(outputDirectory, null);
+
+        if (GLib.mkdir_with_parents(this.#dir, 0o777) !== 0) {
+            throw GLib.Error.new_literal(
+                GLib.file_error_quark(),
+                GLib.FileError.FAILED,
+                `Failed to create directory ${this.#dir}`
+            );
+        }
+    }
+
+    /**
+     * @inheritdoc
+     * @override
+     */
+    start() {
+        this.#results.clear();
+    }
+
+    /**
+     * @inheritdoc
+     * @override
+     * @param {Test} test - The test.
+     */
+    testStart(test) {
+        const result = new AllureTestResult(this.#dir, test);
+
+        this.#results.set(test, result);
+        result.sync();
+    }
+
+    /**
+     * @inheritdoc
+     * @override
+     * @param {Test} test - The test.
+     * @param {unknown | null} result - Error if the test has failed, null - if it succeeded.
+     */
+    testEnd(test, result) {
+        const testResult = this.#results.get(test);
+
+        if (!testResult)
+            throw new Error(`Test result for ${test} not found: it looks like testStart() wasn't called for this test`);
+
+        testResult.finish(result);
+    }
+}
+
+/**
+ * Forwards reporter calls to multiple reporters.
+ *
+ * @augments Reporter
+ */
+export class MultiReporter extends Reporter {
+    /** @type {Reporter[]} */
+    #reporters;
+
+    /**
+     * Create a new MultiReporter.
+     *
+     * @param {Reporter[]} reporters - The reporters to forward calls to.
+     */
+    constructor(reporters) {
+        super();
+        this.#reporters = [...reporters];
+    }
+
+    /**
+     * Add a {@link Reporter}.
+     *
+     * @param {Reporter} reporter - The reporter to add.
+     */
+    addReporter(reporter) {
+        this.#reporters.push(reporter);
+    }
+
+    /**
+     * @inheritdoc
+     * @override
+     */
+    start() {
+        for (const reporter of this.#reporters) {
+            try {
+                reporter.start();
+            } catch (ex) {
+                logError(ex);
+            }
+        }
+    }
+
+    /**
+     * @inheritdoc
+     * @override
+     */
+    end() {
+        for (const reporter of this.#reporters) {
+            try {
+                reporter.end();
+            } catch (ex) {
+                logError(ex);
+            }
+        }
+    }
+
+    /**
+     * @inheritdoc
+     * @override
+     * @param {Test} test - The test.
+     */
+    testStart(test) {
+        for (const reporter of this.#reporters) {
+            try {
+                reporter.testStart(test);
+            } catch (ex) {
+                logError(ex);
+            }
+        }
+    }
+
+    /**
+     * @inheritdoc
+     * @override
+     * @param {Test} test - The test.
+     * @param {unknown | null} result - Error if the test has failed, null - if it succeeded.
+     */
+    testEnd(test, result) {
+        for (const reporter of this.#reporters) {
+            try {
+                reporter.testEnd(test, result);
+            } catch (ex) {
+                logError(ex);
+            }
         }
     }
 }

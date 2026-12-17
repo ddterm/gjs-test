@@ -1,0 +1,25 @@
+{
+  "uuid": "<uuid>",
+  "historyId": "4d679e4b6596ccfeac6c9a4c7eac23e5",
+  "testCaseId": "4d679e4b6596ccfeac6c9a4c7eac23e5",
+  "name": "passing assertion",
+  "fullName": "Test suite / passing assertion",
+  "status": "passed",
+  "stage": "finished",
+  "stop": 0,
+  "labels": [
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "framework",
+      "value": "gjs-test"
+    },
+    {
+      "name": "suite",
+      "value": "Test suite"
+    }
+  ],
+  "start": 0
+}

@@ -188,11 +188,20 @@ export function *inspectKeys(object) {
 }
 
 /**
+ * @callback PropertyEnumerator A function that lists object properties that should be inspected.
+ * @param {object} object - The object whose properties should be inspected.
+ * @returns {Iterable<PropertyKey>} - The properties that should be inspected.
+ */
+
+/**
  * @typedef InspectOptions Common options.
  * @property {NodeCache} [cache] - The node cache, will be populated with created nodes.
  * If not specified, a private cache will be allocated and used.
  * @property {AnchorTable} [anchors] - The anchor table, will be populated with new anchors.
  * If not specified, a new, private table will be allocated and used.
+ * @property {PropertyEnumerator} [propertyEnumerator] - The function that, given an object,
+ * returns its property keys that should be inspected.
+ * If not specified, {@link inspectKeys} will be used.
  */
 
 /**
@@ -203,19 +212,25 @@ function normalizeOptions(options) {
     const {
         cache = new NodeCache(),
         anchors = new AnchorTable(),
+        propertyEnumerator = inspectKeys,
         ...unexpected
     } = options;
 
-    if (Object.keys(unexpected).length > 0)
-        throw new TypeError(`Unexpected options: ${JSON.stringify(unexpected)}`);
+    const unexpectedKeys = Object.keys(unexpected);
+
+    if (unexpectedKeys.length > 0)
+        throw new TypeError(`Unexpected options: ${JSON.stringify(unexpectedKeys)}`);
 
     if (!(cache instanceof NodeCache))
-        throw new TypeError(`Expected cache to be an instance of NodeCache, got: ${cache}`);
+        throw new TypeError(`Expected 'cache' to be an instance of NodeCache, got: ${cache}`);
 
     if (!(anchors instanceof AnchorTable))
-        throw new TypeError(`Expected anchors to be an instance of AnchorTable, got: ${anchors}`);
+        throw new TypeError(`Expected 'anchors' to be an instance of AnchorTable, got: ${anchors}`);
 
-    return {cache, anchors};
+    if (typeof propertyEnumerator !== 'function')
+        throw new TypeError(`Expected 'propertyEnumerator' to be a function, got: ${propertyEnumerator}`);
+
+    return {cache, anchors, propertyEnumerator};
 }
 
 /**
@@ -246,6 +261,11 @@ export class ObjectRepr extends Mapping {
         if ('anchors' in options) {
             inspectOptions.anchors = options.anchors;
             delete nodeOptions.anchors;
+        }
+
+        if ('propertyEnumerator' in options) {
+            inspectOptions.propertyEnumerator = options.propertyEnumerator;
+            delete nodeOptions.propertyEnumerator;
         }
 
         super([], nodeOptions);
@@ -328,12 +348,15 @@ export class ObjectRepr extends Mapping {
      * property value instead.
      *
      * @param {object} source - The object to read the properties from.
-     * @param {function(object): Iterable<PropertyKey>} [enumerator] - Function
-     * returning the property keys to populate; {@link inspectKeys} if not specified.
+     * @param {PropertyEnumerator} [enumerator] - A function returning the keys of properties
+     * to populate; if not specified, the `propertyEnumerator` option that was passed
+     * to the constructor ({@link inspectKeys} by default).
      */
-    populateProperties(source, enumerator = inspectKeys) {
+    populateProperties(source, enumerator) {
+        const enumeratorFn = enumerator ?? this.#options.propertyEnumerator;
+
         try {
-            for (const key of enumerator(source))
+            for (const key of enumeratorFn(source))
                 this.populateProperty(key, source);
         } catch (ex) {
             this.setProperty('Error thrown when enumerating properties', ex);
@@ -395,10 +418,11 @@ export class ObjectRepr extends Mapping {
      * the source object.
      *
      * @param {object} source - The object to represent.
-     * @param {function(object): Iterable<PropertyKey>} [enumerator] - Function
-     * returning the property keys to populate; {@link inspectKeys} if not specified.
+     * @param {PropertyEnumerator} [enumerator] - A function returning the keys of properties
+     * to populate; if not specified, the `propertyEnumerator` option that was passed
+     * to the constructor ({@link inspectKeys} by default).
      */
-    populateFrom(source, enumerator = inspectKeys) {
+    populateFrom(source, enumerator) {
         this.populateAnchor(source);
         this.populateConstructor(source);
         this.populateProperties(source, enumerator);

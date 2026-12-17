@@ -9,7 +9,7 @@ import Gio from 'gi://Gio';
 
 import {assertThat, is, SnapshotDirectory} from '../assert.js';
 import {Suite} from '../runner.js';
-import {TapReporter} from '../reporter.js';
+import {AllureReporter, TapReporter} from '../reporter.js';
 
 const app = new Gio.Application();
 const snapshot = SnapshotDirectory.fromModuleUrl(import.meta.url, './snapshots/');
@@ -34,7 +34,48 @@ function sanitizeStacks(str) {
         // https://gitlab.gnome.org/GNOME/gjs/-/commit/f4ac51e6347ac5eb240da3bf0875c451a43f7388
         'GLib.MainLoop.prototype.runAsync',
         'Gio.Application.prototype.runAsync'
+    ).replaceAll(
+        `domain: ${GLib.file_error_quark()}\n`,
+        `domain: ${GLib.quark_to_string(GLib.file_error_quark())}\n`
     );
+}
+
+function mockSuite() {
+    return new Suite(null, 'Test suite', function ({test}) {
+        this.test('empty', async () => { /* empty */ });
+
+        test('passing assertion', () => {
+            assertThat(true, is(true));
+        });
+
+        test('failing assertion', () => {
+            assertThat(false, is(true));
+        });
+
+        test('throws', () => {
+            const jsError = new Error('JS error');
+
+            Object.assign(jsError, {
+                self: jsError,
+                symbol: Symbol('Test symbol'),
+                nan: NaN,
+                negativeInf: -Infinity,
+                randomNumber: 7,
+                // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+                nullProto: Object.create(null),
+                bigNumber: BigInt(42),
+                undef: undefined,
+            });
+
+            const glibError = GLib.Error.new_literal(
+                GLib.file_error_quark(),
+                GLib.FileError.FAILED,
+                'Test GLib.Error'
+            );
+
+            throw new AggregateError([jsError, glibError], 'Aggregate');
+        });
+    });
 }
 
 void new Suite(null, 'simple', function (suite) {
@@ -49,48 +90,62 @@ void new Suite(null, 'simple', function (suite) {
         const output = [];
         const testReporter = new TapReporter(output.push.bind(output));
 
-        await new Suite(null, 'Test suite', function ({test}) {
-            this.test('empty', async () => { /* empty */ });
-
-            test('passing assertion', () => {
-                assertThat(true, is(true));
-            });
-
-            test('failing assertion', () => {
-                assertThat(false, is(true));
-            });
-
-            test('throws', () => {
-                const jsError = new Error('JS error');
-
-                Object.assign(jsError, {
-                    self: jsError,
-                    symbol: Symbol('Test symbol'),
-                    nan: NaN,
-                    negativeInf: -Infinity,
-                    randomNumber: 7,
-                    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-                    nullProto: Object.create(null),
-                    bigNumber: BigInt(42),
-                    undef: undefined,
-                });
-
-                const glibError = GLib.Error.new_literal(
-                    GLib.file_error_quark(),
-                    GLib.FileError.FAILED,
-                    'Test GLib.Error'
-                );
-
-                throw new AggregateError([jsError, glibError], 'Aggregate');
-            });
-        }).run(testReporter);
+        await mockSuite().run(testReporter);
 
         assertThat(
-            sanitizeStacks(output.join('\n')).replaceAll(
-                `domain: ${GLib.file_error_quark()}\n`,
-                `domain: ${GLib.quark_to_string(GLib.file_error_quark())}\n`
-            ),
+            sanitizeStacks(output.join('\n')),
             snapshot.matches('./tap-report.txt')
         );
+    });
+
+    suite.test('Allure reporter', async () => {
+        const resultsDir = GLib.dir_make_tmp('gjs-test-allure-XXXXXX');
+        const dir = Gio.File.new_for_path(resultsDir);
+
+        try {
+            await mockSuite().run(new AllureReporter(resultsDir));
+
+            for (const info of dir.enumerate_children(
+                Gio.FILE_ATTRIBUTE_STANDARD_NAME,
+                Gio.FileQueryInfoFlags.NONE,
+                null
+            )) {
+                const [contents] = dir.get_child(info.get_name()).load_bytes(null);
+                const json = new TextDecoder().decode(contents.toArray());
+                const parsed = /** @type {unknown} */ (JSON.parse(json));
+                const result = /** @type {Record<string, unknown>} */ (parsed);
+                const details =
+                    /** @type {Record<string, unknown> | undefined} */ (result['statusDetails']);
+
+                if (typeof details?.['message'] === 'string')
+                    details['message'] = sanitizeStacks(details['message']);
+
+                if (typeof details?.['trace'] === 'string')
+                    details['trace'] = sanitizeStacks(details['trace']);
+
+                result['uuid'] = '<uuid>';
+                result['start'] = 0;
+                result['stop'] = 0;
+
+                const {testCaseId} = result;
+
+                if (typeof testCaseId !== 'string')
+                    throw new TypeError('Allure result has no testCaseId');
+
+                assertThat(
+                    JSON.stringify(result, null, 2),
+                    snapshot.matches(`./allure-${testCaseId}.json`)
+                );
+            }
+        } finally {
+            for (const info of dir.enumerate_children(
+                Gio.FILE_ATTRIBUTE_STANDARD_NAME,
+                Gio.FileQueryInfoFlags.NONE,
+                null
+            ))
+                dir.get_child(info.get_name()).delete(null);
+
+            dir.delete(null);
+        }
     });
 }).runApplication(app);

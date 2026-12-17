@@ -12,7 +12,7 @@ not ok 3 - Test suite / failing assertion
   stack: |
     AssertionError@<baseUrl>/assert.js:x:x
     assertThat@<baseUrl>/assert.js:x:x
-    @<baseUrl>/tests/simple.js:x:x
+    mockSuite/</<@<baseUrl>/tests/simple.js:x:x
     _init/Gio.Application.prototype.runAsync/</<@<GJS internal>
   fileName: <baseUrl>/assert.js
   lineNumber: <line>
@@ -26,7 +26,7 @@ not ok 4 - Test suite / throws
   name: AggregateError
   message: Aggregate
   stack: |
-    @<baseUrl>/tests/simple.js:x:x
+    mockSuite/</<@<baseUrl>/tests/simple.js:x:x
     _init/Gio.Application.prototype.runAsync/</<@<GJS internal>
   fileName: <baseUrl>/tests/simple.js
   lineNumber: <line>
@@ -50,7 +50,7 @@ not ok 4 - Test suite / throws
       name: Error
       message: JS error
       stack: |
-        @<baseUrl>/tests/simple.js:x:x
+        mockSuite/</<@<baseUrl>/tests/simple.js:x:x
         _init/Gio.Application.prototype.runAsync/</<@<GJS internal>
       fileName: <baseUrl>/tests/simple.js
       lineNumber: <line>

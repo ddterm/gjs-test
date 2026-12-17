@@ -4,13 +4,14 @@
 
 /** @module runner.js */
 
+import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 
 import System from 'system';
 
 /** @import {Reporter} from './reporter.js' */
 
-import {TapReporter} from './reporter.js';
+import {AllureReporter, MultiReporter, TapReporter} from './reporter.js';
 
 /**
  * @callback TestCallback - The function that implements a test.
@@ -73,6 +74,7 @@ function bindMethods(target) {
 export class Node {
     #name;
     #parent;
+    #path;
 
     /**
      * Create a new Node.
@@ -83,6 +85,7 @@ export class Node {
     constructor(name, parent) {
         this.#name = name;
         this.#parent = parent;
+        this.#path = parent ? parent.path.concat([name]) : [name];
     }
 
     /**
@@ -95,15 +98,30 @@ export class Node {
     }
 
     /**
+     * The suite that contains this Node, or null for the root suite.
+     *
+     * @returns {Suite | null} The parent suite.
+     */
+    get parent() {
+        return this.#parent;
+    }
+
+    /**
+     * Get names of all containing suites followed by the name of this node.
+     *
+     * @returns {string[]} Names of all parent nodes followed by the name of this node.
+     */
+    get path() {
+        return this.#path;
+    }
+
+    /**
      * Full name of the Node, including the containing suite name.
      *
      * @returns {string} Full name as string.
      */
     get fullName() {
-        if (!this.#parent)
-            return this.name;
-
-        return `${this.#parent.fullName} / ${this.name}`;
+        return this.path.join(' / ');
     }
 
     /**
@@ -282,12 +300,44 @@ export class Suite extends Node {
     /**
      * Setup a Gio.Application to run the test suite.
      *
+     * Adds the `--allure-results` command line option. When it is set, test results are also
+     * written to the specified directory in the Allure Framework format.
+     *
      * @param {Gio.Application} app - The Application object.
      */
     connectApplication(app) {
-        app.connect('activate', () => {
-            const reporter = new TapReporter();
+        const reporter = new MultiReporter([new TapReporter()]);
 
+        app.add_main_option(
+            'allure-results',
+            0,
+            GLib.OptionFlags.NONE,
+            GLib.OptionArg.STRING,
+            'Directory for Allure test results. ' +
+            'Can also be set in ALLURE_RESULTS_DIR environment variable. ' +
+            'If not specified, but run under Allure framework is detected, ' +
+            'will be set to \'allure-results\' automatically.',
+            '/path/'
+        );
+
+        app.connect('handle-local-options', (application, options) => {
+            try {
+                const allureResultsDir =
+                    /** @type {unknown} */ (options.lookup('allure-results', 's')) ??
+                    GLib.getenv('ALLURE_RESULTS_DIR') ??
+                    (GLib.getenv('ALLURE_CLI_ACTIVE_COMMAND') ? 'allure-results' : null);
+
+                if (allureResultsDir)
+                    reporter.addReporter(new AllureReporter(String(allureResultsDir)));
+            } catch (ex) {
+                logError(ex);
+                return 1;
+            }
+
+            return -1;
+        });
+
+        app.connect('activate', () => {
             reporter.start();
             app.hold();
 

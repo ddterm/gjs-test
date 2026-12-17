@@ -1,0 +1,25 @@
+{
+  "uuid": "<uuid>",
+  "historyId": "292c320110f747d98afca0030d831e98",
+  "testCaseId": "292c320110f747d98afca0030d831e98",
+  "name": "empty",
+  "fullName": "Test suite / empty",
+  "status": "passed",
+  "stage": "finished",
+  "stop": 0,
+  "labels": [
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "framework",
+      "value": "gjs-test"
+    },
+    {
+      "name": "suite",
+      "value": "Test suite"
+    }
+  ],
+  "start": 0
+}
