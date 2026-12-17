@@ -70,7 +70,7 @@ jobs:
   test:
     name: test
     runs-on: ubuntu-26.04
-    timeout-minutes: 5
+    timeout-minutes: ${{ case(matrix.os == 'gnome-os', 10, 5) }}
     needs:
       - lint
       - plan

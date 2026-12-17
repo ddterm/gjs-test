@@ -26,11 +26,11 @@ x-common: &x-common
         exec meson test -C "$$BUILD_DIR" -j1 --print-errorlogs --no-stdsplit
 
 services:
-  gnome-sdk:
+  gnome-os:
     <<: *x-common
-    image: quay.io/gnome_infrastructure/gnome-build-meta:sdk-nightly@sha256:18781fafc68c5a91ef2360220ef15c64fca7c6e2c098b04f35c825891c9985ea
+    image: quay.io/gnome_infrastructure/gnome-build-meta:gnomeos-devel-nightly@sha256:65ffb1ffe2f7965b1677621a56382ead493d6d404d363d0e63c8796044fe97b9
     environment:
-      BUILD_DIR: build-gnome-sdk
+      BUILD_DIR: build-gnome-os
 
   alpine-3.25:
     <<: *x-common
