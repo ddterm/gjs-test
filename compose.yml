@@ -17,107 +17,101 @@ x-common: &x-common
       target: $PWD
 
   working_dir: $PWD
-
-  command:
-    - bash
-    - -c
-    - >-
-        meson setup --wipe -Dtests=true "$$BUILD_DIR" &&
-        exec meson test -C "$$BUILD_DIR" -j1 --print-errorlogs --no-stdsplit
+  command: npm test --ignore-scripts=false -- -j1 -v
 
 services:
   gnome-os:
     <<: *x-common
     image: quay.io/gnome_infrastructure/gnome-build-meta:gnomeos-devel-nightly@sha256:65ffb1ffe2f7965b1677621a56382ead493d6d404d363d0e63c8796044fe97b9
     environment:
-      BUILD_DIR: build-gnome-os
+      MESON_BUILD_ROOT: build-gnome-os
 
   alpine-3.25:
     <<: *x-common
     image: ghcr.io/ddterm/gnome-shell-image/alpine-3.25:2026.12.12.1
     environment:
-      BUILD_DIR: build-alpine-3.25
+      MESON_BUILD_ROOT: build-alpine-3.25
 
   alpine-edge:
     <<: *x-common
     image: ghcr.io/ddterm/gnome-shell-image/alpine-edge:2026.12.12.1
     environment:
-      BUILD_DIR: build-alpine-edge
+      MESON_BUILD_ROOT: build-alpine-edge
 
   almalinux-10:
     <<: *x-common
     image: ghcr.io/ddterm/gnome-shell-image/almalinux-10:2026.12.12.1
     environment:
-      BUILD_DIR: build-almalinux-10
+      MESON_BUILD_ROOT: build-almalinux-10
 
   centos-10:
     <<: *x-common
     image: ghcr.io/ddterm/gnome-shell-image/centos-10:2026.12.12.1
     environment:
-      BUILD_DIR: build-centos-10
+      MESON_BUILD_ROOT: build-centos-10
 
   fedora-44:
     <<: *x-common
     image: ghcr.io/ddterm/gnome-shell-image/fedora-44:2026.12.12.1
     environment:
-      BUILD_DIR: build-fedora-44
+      MESON_BUILD_ROOT: build-fedora-44
 
   fedora-45:
     <<: *x-common
     image: ghcr.io/ddterm/gnome-shell-image/fedora-45:2026.12.12.0
     environment:
-      BUILD_DIR: build-fedora-45
+      MESON_BUILD_ROOT: build-fedora-45
 
   archlinux:
     <<: *x-common
     image: ghcr.io/ddterm/gnome-shell-image/archlinux:2026.12.12.1
     environment:
-      BUILD_DIR: build-archlinux
+      MESON_BUILD_ROOT: build-archlinux
 
   opensuse-leap-16.0:
     <<: *x-common
     image: ghcr.io/ddterm/gnome-shell-image/opensuse-leap-16.0:2026.12.12.1
     environment:
-      BUILD_DIR: build-opensuse-leap-16.0
+      MESON_BUILD_ROOT: build-opensuse-leap-16.0
 
   opensuse-leap-16.1:
     <<: *x-common
     image: ghcr.io/ddterm/gnome-shell-image/opensuse-leap-16.1:2026.12.12.1
     environment:
-      BUILD_DIR: build-opensuse-leap-16.1
+      MESON_BUILD_ROOT: build-opensuse-leap-16.1
 
   opensuse-tumbleweed:
     <<: *x-common
     image: ghcr.io/ddterm/gnome-shell-image/opensuse-tumbleweed:2026.12.12.1
     environment:
-      BUILD_DIR: build-opensuse-tumbleweed
+      MESON_BUILD_ROOT: build-opensuse-tumbleweed
 
   debian-13:
     <<: *x-common
     image: ghcr.io/ddterm/gnome-shell-image/debian-13:2026.12.12.1
     environment:
-      BUILD_DIR: build-debian-13
+      MESON_BUILD_ROOT: build-debian-13
 
   debian-14:
     <<: *x-common
     image: ghcr.io/ddterm/gnome-shell-image/debian-14:2026.12.12.1
     environment:
-      BUILD_DIR: build-debian-14
+      MESON_BUILD_ROOT: build-debian-14
 
   ubuntu-24.04:
     <<: *x-common
     image: ghcr.io/ddterm/gnome-shell-image/ubuntu-24.04:2026.12.12.1
     environment:
-      BUILD_DIR: build-ubuntu-24.04
+      MESON_BUILD_ROOT: build-ubuntu-24.04
 
   ubuntu-26.04:
     <<: *x-common
     image: ghcr.io/ddterm/gnome-shell-image/ubuntu-26.04:2026.12.12.1
     environment:
-      BUILD_DIR: build-ubuntu-26.04
+      MESON_BUILD_ROOT: build-ubuntu-26.04
 
   ubuntu-26.10:
     <<: *x-common
     image: ghcr.io/ddterm/gnome-shell-image/ubuntu-26.10:2026.12.12.1
     environment:
-      BUILD_DIR: build-ubuntu-26.10
+      MESON_BUILD_ROOT: build-ubuntu-26.10

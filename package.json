@@ -47,6 +47,8 @@
         "lint:typedoc": "run-s \"doc:typedoc -- {@}\" -- --emit none --treatWarningsAsErrors",
         "lint": "run-s -c lint:*",
         "doc:typedoc": "typedoc",
-        "doc": "run-s doc:*"
+        "doc": "run-s doc:*",
+        "pretest": "meson setup --reconfigure -Dtests=true \"${MESON_BUILD_ROOT:-build}\"",
+        "test": "meson test -C \"${MESON_BUILD_ROOT:-build}\""
     }
 }
