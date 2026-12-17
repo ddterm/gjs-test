@@ -35,10 +35,8 @@
         "yaml": "2.9.1"
     },
     "overrides": {
-        "eslint-config-gnome": {
-            "@eslint/js": "$@eslint/js",
-            "eslint-plugin-jsdoc": "$eslint-plugin-jsdoc"
-        }
+        "@eslint/js": "$@eslint/js",
+        "eslint-plugin-jsdoc": "$eslint-plugin-jsdoc"
     },
     "scripts": {
         "lint:tsc:gjs": "tsc -p ./tsconfig.json",
