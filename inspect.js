@@ -19,6 +19,49 @@ import {Node, Mapping, Scalar} from './yaml.js';
  */
 
 /**
+ * A property key for a custom inspection method: {@link CustomInspectFunction}.
+ *
+ * Similar to `util.inspect.custom` in Node.js. The method is called with the
+ * normalized inspection options and must return a {@link Node}. The method is
+ * responsible for storing the node in `options.cache` before inspecting the
+ * object's properties, and for assigning an anchor via `options.anchors` if
+ * the representation should be anchored.
+ */
+export const custom = Symbol.for('gjs-test.inspect.custom');
+
+/**
+ * @callback CustomInspectFunction
+ * A method that returns a YAML node tree representing an object.
+ * @param {Required<InspectOptions>} options - Normalized inspection options.
+ * @returns {Node} The YAML node tree representing the object.
+ */
+
+/**
+ * @param {unknown} value
+ * @returns {CustomInspectFunction | null}
+ */
+function getCustomInspect(value) {
+    let hook;
+
+    try {
+        hook = /** @type {Record<symbol, unknown>} */ (value)[custom];
+    } catch {
+        return null;
+    }
+
+    if (hook === null || hook === undefined)
+        return null;
+
+    if (typeof hook !== 'function') {
+        throw new TypeError(
+            `Expected custom inspection method to be a function, got: ${String(hook)}`
+        );
+    }
+
+    return /** @type {CustomInspectFunction} */ (hook);
+}
+
+/**
  * @param {unknown} value
  * @returns {value is object}
  */
@@ -474,6 +517,20 @@ function inspectUnsafe(value, options) {
         return node;
     }
 
+    const customInspect = getCustomInspect(value);
+
+    if (customInspect) {
+        const node = customInspect.call(value, options);
+
+        if (!(node instanceof Node)) {
+            throw new TypeError(
+                `Expected custom inspection method to return a Node, got: ${String(node)}`
+            );
+        }
+
+        return node;
+    }
+
     if (typeof value === 'bigint' ||
         value instanceof String ||
         value instanceof Boolean ||
@@ -526,6 +583,9 @@ function inspectInternal(value, options) {
  * Primitive values become scalars, and so do dates and boxed primitives. Objects and functions
  * become mappings of their interesting properties; arrays are inspected like objects, with their
  * numeric indices as mapping keys, and maps and sets have no special handling.
+ * Objects and functions can override their representation by defining a method under the
+ * {@link custom} symbol (also available as `inspect.custom`), similar to `util.inspect.custom`
+ * in Node.js.
  * Every non-primitive value gets a YAML anchor named after its `typeof` and its
  * position in the inspection order, so repeated and cyclic references are
  * presented as aliases.
@@ -537,5 +597,10 @@ function inspectInternal(value, options) {
 export function inspect(value, options = {}) {
     return inspectInternal(value, normalizeOptions(options));
 }
+
+/**
+ * The custom inspection hook symbol, same as {@link custom}.
+ */
+inspect.custom = custom;
 
 export default inspect;

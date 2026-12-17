@@ -276,3 +276,114 @@ symbols: &object40
         ? &symbol1
             description: symbol key
         : *symbol0
+custom: &object42
+    constructor: &function0
+        name: Object
+    object: &object43
+        self: *object43
+        value: 42
+    objectAgain: *object43
+    scalar: custom scalar
+    scalarAgain: custom scalar
+    invalid: &object44
+        Error thrown when inspecting the object: &object45
+            constructor: &function9
+                name: TypeError
+            name: TypeError
+            message: 'Expected custom inspection method to be a function, got: 42'
+            stack: |
+                getCustomInspect@<baseUrl>/inspect.js:x:x
+                inspectUnsafe@<baseUrl>/inspect.js:x:x
+                inspectInternal@<baseUrl>/inspect.js:x:x
+                #inspect@<baseUrl>/inspect.js:x:x
+                setProperty@<baseUrl>/inspect.js:x:x
+                populateProperty@<baseUrl>/inspect.js:x:x
+                populateProperties@<baseUrl>/inspect.js:x:x
+                populateFrom@<baseUrl>/inspect.js:x:x
+                inspectUnsafe@<baseUrl>/inspect.js:x:x
+                inspectInternal@<baseUrl>/inspect.js:x:x
+                #inspect@<baseUrl>/inspect.js:x:x
+                setProperty@<baseUrl>/inspect.js:x:x
+                populateProperty@<baseUrl>/inspect.js:x:x
+                populateProperties@<baseUrl>/inspect.js:x:x
+                populateFrom@<baseUrl>/inspect.js:x:x
+                inspectUnsafe@<baseUrl>/inspect.js:x:x
+                inspectInternal@<baseUrl>/inspect.js:x:x
+                inspect@<baseUrl>/inspect.js:x:x
+                @<baseUrl>/tests/inspect.js:x:x
+                _init/Gio.Application.prototype.runAsync/</<@<GJS internal>
+            fileName: <baseUrl>/inspect.js
+            lineNumber: <line>
+            columnNumber: <column>
+    invalidReturn: &object46
+        Error thrown when inspecting the object: &object47
+            constructor: &function9
+                name: TypeError
+            name: TypeError
+            message: 'Expected custom inspection method to return a Node, got: [object Object]'
+            stack: |
+                inspectUnsafe@<baseUrl>/inspect.js:x:x
+                inspectInternal@<baseUrl>/inspect.js:x:x
+                #inspect@<baseUrl>/inspect.js:x:x
+                setProperty@<baseUrl>/inspect.js:x:x
+                populateProperty@<baseUrl>/inspect.js:x:x
+                populateProperties@<baseUrl>/inspect.js:x:x
+                populateFrom@<baseUrl>/inspect.js:x:x
+                inspectUnsafe@<baseUrl>/inspect.js:x:x
+                inspectInternal@<baseUrl>/inspect.js:x:x
+                #inspect@<baseUrl>/inspect.js:x:x
+                setProperty@<baseUrl>/inspect.js:x:x
+                populateProperty@<baseUrl>/inspect.js:x:x
+                populateProperties@<baseUrl>/inspect.js:x:x
+                populateFrom@<baseUrl>/inspect.js:x:x
+                inspectUnsafe@<baseUrl>/inspect.js:x:x
+                inspectInternal@<baseUrl>/inspect.js:x:x
+                inspect@<baseUrl>/inspect.js:x:x
+                @<baseUrl>/tests/inspect.js:x:x
+                _init/Gio.Application.prototype.runAsync/</<@<GJS internal>
+            fileName: <baseUrl>/inspect.js
+            lineNumber: <line>
+            columnNumber: <column>
+    throwing: &object48
+        Error thrown when inspecting the object: &object49
+            constructor: &function1
+                name: Error
+            name: Error
+            message: custom inspect failed
+            stack: |
+                [gjs-test.inspect.custom]@<baseUrl>/tests/inspect.js:x:x
+                inspectUnsafe@<baseUrl>/inspect.js:x:x
+                inspectInternal@<baseUrl>/inspect.js:x:x
+                #inspect@<baseUrl>/inspect.js:x:x
+                setProperty@<baseUrl>/inspect.js:x:x
+                populateProperty@<baseUrl>/inspect.js:x:x
+                populateProperties@<baseUrl>/inspect.js:x:x
+                populateFrom@<baseUrl>/inspect.js:x:x
+                inspectUnsafe@<baseUrl>/inspect.js:x:x
+                inspectInternal@<baseUrl>/inspect.js:x:x
+                #inspect@<baseUrl>/inspect.js:x:x
+                setProperty@<baseUrl>/inspect.js:x:x
+                populateProperty@<baseUrl>/inspect.js:x:x
+                populateProperties@<baseUrl>/inspect.js:x:x
+                populateFrom@<baseUrl>/inspect.js:x:x
+                inspectUnsafe@<baseUrl>/inspect.js:x:x
+                inspectInternal@<baseUrl>/inspect.js:x:x
+                inspect@<baseUrl>/inspect.js:x:x
+                @<baseUrl>/tests/inspect.js:x:x
+                _init/Gio.Application.prototype.runAsync/</<@<GJS internal>
+            fileName: <baseUrl>/tests/inspect.js
+            lineNumber: <line>
+            columnNumber: <column>
+    'null': &object50
+        constructor: &function0
+            name: Object
+        value: 1
+        ? &symbol2
+            description: gjs-test.inspect.custom
+        : null
+    undefined: &object51
+        constructor: &function0
+            name: Object
+        value: 1
+        ? *symbol2
+        : *undefined
