@@ -7,14 +7,18 @@
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 
-/** @import {RunningTest} from './runner.js' */;
+/** @import {InspectOptions} from './inspect.js' */
+/** @import {RunningTest} from './runner.js' */
+
+import {custom, inspect, ObjectRepr} from './inspect.js';
+import {Node} from './yaml.js';
 
 /**
  * @typedef MatchResult A result of the check.
  * @property {boolean} ok - Whether the check succeeded.
  * @property {string} [message] - If the check has failed, the description of the failure.
- * @property {unknown} [expected] - Expected value.
- * @property {unknown} [actual] - Actual value.
+ * @property {Node} [expected] - Expected value representation.
+ * @property {Node} [actual] - Actual value representation.
  */
 
 const MATCH_RESULT_PROPERTIES = ['ok', 'message', 'expected', 'actual'];
@@ -33,6 +37,12 @@ function checkMatchResult(value) {
     if ('message' in value && typeof value.message !== 'string')
         throw new TypeError(`Match result message, when present, must be a string, got: ${value.message}`);
 
+    if ('expected' in value && !(value.expected instanceof Node))
+        throw new TypeError(`Match result expected value, when present, must be a Node, got: ${value.expected}`);
+
+    if ('actual' in value && !(value.actual instanceof Node))
+        throw new TypeError(`Match result actual value, when present, must be a Node, got: ${value.actual}`);
+
     for (const key in value) {
         if (!MATCH_RESULT_PROPERTIES.includes(key))
             throw new TypeError(`Match result contains unexpected property: ${key}`);
@@ -46,6 +56,8 @@ const matcherSymbol = Symbol('matcher');
  * A function that checks if the actual value meets some condition.
  * Wrap it with {@link matcher} to use with {@link RunningTest#assertThat}.
  * @param {unknown} actual - The actual value to check.
+ * @param {Required<InspectOptions>} options - Options for creating value representations
+ * to include in the result.
  * @returns {MatchResult} The conclusion of the check.
  */
 
@@ -75,15 +87,16 @@ export function matcher(fn) {
     if (typeof fn !== 'function')
         throw new TypeError(`Argument must be a function, got: ${fn}`);
 
-    if (fn.length !== 1)
-        throw new TypeError('Matcher function must accept exactly 1 argument');
+    if (fn.length !== 2)
+        throw new TypeError('Matcher function must accept exactly 2 arguments');
 
     /**
      * @param {unknown} actual
+     * @param {Required<InspectOptions>} options
      * @returns {MatchResult}
      */
-    const wrapper = actual => {
-        const result = fn(actual);
+    const wrapper = (actual, options) => {
+        const result = fn(actual, options);
 
         checkMatchResult(result);
 
@@ -109,8 +122,8 @@ export class AssertionError extends Error {
      *
      * @param {object} params - Error properties.
      * @param {string} params.message - The description of the failure.
-     * @param {unknown} [params.expected] - Expected value.
-     * @param {unknown} [params.actual] - Actual value.
+     * @param {Node} [params.expected] - Expected value representation.
+     * @param {Node} [params.actual] - Actual value representation.
      */
     constructor(params) {
         const {message, expected, actual, ...unexpected} = params;
@@ -122,18 +135,57 @@ export class AssertionError extends Error {
         super(message);
 
         if ('expected' in params) {
+            if (!(expected instanceof Node))
+                throw new TypeError(`Expected value must be a Node, got: ${String(expected)}`);
+
             /**
-             * Expected value.
+             * Expected value representation.
              */
             this.expected = expected;
         }
 
         if ('actual' in params) {
+            if (!(actual instanceof Node))
+                throw new TypeError(`Actual value must be a Node, got: ${String(actual)}`);
+
             /**
-             * Actual value.
+             * Actual value representation.
              */
             this.actual = actual;
         }
+    }
+
+    /**
+     * Render the error, using the stored node trees for `expected` and `actual`.
+     *
+     * @param {Required<InspectOptions>} options - Normalized inspection options.
+     * @returns {ObjectRepr} The node representing the error.
+     */
+    [custom](options) {
+        const node = new ObjectRepr(options);
+
+        options.cache.store(this, node);
+        node.populateAnchor(this);
+        node.populateConstructor(this);
+
+        try {
+            for (const key of options.propertyEnumerator(this)) {
+                if ((key === 'expected' || key === 'actual') && Reflect.has(this, key)) {
+                    const value = /** @type {unknown} */ (Reflect.get(this, key));
+
+                    if (value instanceof Node)
+                        node.setPropertyRaw(key, value);
+                    else
+                        node.setProperty(key, value);
+                } else {
+                    node.populateProperty(key, this);
+                }
+            }
+        } catch (ex) {
+            node.setProperty('Error thrown when enumerating properties', ex);
+        }
+
+        return node;
     }
 }
 
@@ -145,7 +197,7 @@ export class AssertionError extends Error {
  * using Object.is().
  */
 export function is(expected) {
-    return matcher(actual => {
+    return matcher((actual, options) => {
         const ok = Object.is(expected, actual);
 
         if (ok)
@@ -154,8 +206,8 @@ export function is(expected) {
         return {
             ok,
             message: `Expected ${expected}, got ${actual}`,
-            expected,
-            actual,
+            expected: inspect(expected, options),
+            actual: inspect(actual, options),
         };
     });
 }
@@ -262,7 +314,7 @@ export class SnapshotDirectory {
      * of the file.
      */
     matches(url) {
-        return matcher(actual => {
+        return matcher((actual, options) => {
             const fileUrl = this.#baseUrl.parse_relative(url, GLib.UriFlags.NONE);
             const file = Gio.File.new_for_uri(fileUrl.to_string());
             let expected = null;
@@ -281,7 +333,7 @@ export class SnapshotDirectory {
             if (expected)
                 expected = new TextDecoder().decode(expected.toArray());
 
-            const result = is(expected)(actual);
+            const result = is(expected)(actual, options);
 
             if (result.ok || !this.#update)
                 return result;

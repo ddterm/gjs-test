@@ -289,8 +289,9 @@ export class ObjectRepr extends Mapping {
      * @param {InspectOptions & NodeOptions} options - Initial property values
      * (see {@link NodeOptions}) and arguments for all {@link inspect}() calls
      * (see {@link InspectOptions}).
+     * @param {Iterable<readonly [Node, Node]>} [entries] - Key/value node pairs.
      */
-    constructor(options) {
+    constructor(options, entries = []) {
         const nodeOptions = {...options};
 
         /** @type {InspectOptions} */
@@ -311,7 +312,7 @@ export class ObjectRepr extends Mapping {
             delete nodeOptions.propertyEnumerator;
         }
 
-        super([], nodeOptions);
+        super(entries, nodeOptions);
 
         this.#options = normalizeOptions(inspectOptions);
     }
@@ -338,6 +339,27 @@ export class ObjectRepr extends Mapping {
      */
     #inspect(value) {
         return inspectInternal(value, this.#options);
+    }
+
+    /**
+     * Get a property value as a {@link Node}.
+     *
+     * @param {PropertyKey} name - The property name.
+     * @returns {Node | undefined} The property value as a {@link Node},
+     * or `undefined` if the property is not present.
+     */
+    getPropertyRaw(name) {
+        return this.entries.get(this.#inspect(name));
+    }
+
+    /**
+     * Delete a property.
+     *
+     * @param {PropertyKey} name - The property name.
+     * @returns {boolean} Whether the property was present.
+     */
+    deleteProperty(name) {
+        return this.entries.delete(this.#inspect(name));
     }
 
     /**

@@ -7,9 +7,9 @@
 import GLib from 'gi://GLib';
 
 import {AssertionError} from './assert.js';
-import {AnchorTable, inspect, inspectKeys, ObjectRepr} from './inspect.js';
+import {inspect, inspectKeys, NodeCache, ObjectRepr} from './inspect.js';
 
-/** @import {InspectOptions} from './inspect.js' */
+/** @import {AnchorTable, InspectOptions} from './inspect.js' */
 /** @import {Test} from './runner.js' */
 
 /**
@@ -62,9 +62,10 @@ export class Reporter {
      *
      * @param {Test} test - The test.
      * @param {unknown | null} result - Error if the test has failed, null - if it succeeded.
+     * @param {AnchorTable} anchors - Anchor table shared by all output for the test.
      */
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    testEnd(test, result) {
+    testEnd(test, result, anchors) {
         // The default implementation does nothing
     }
 }
@@ -156,10 +157,11 @@ export class TapReporter extends Reporter {
      * @override
      * @param {Test} test - The test.
      * @param {unknown | null} result - Error if the test has failed, null - if it succeeded.
+     * @param {AnchorTable} anchors - Anchor table shared by all output for the test.
      * @see https://testanything.org/tap-specification.html#the-test-line
      * @see https://testanything.org/tap-version-14-specification.html#test-points
      */
-    testEnd(test, result) {
+    testEnd(test, result, anchors) {
         if (result === null) {
             this.#print(`ok ${this.#test_point_id} - ${TapReporter.#escape(test.fullName)}`);
             return;
@@ -168,7 +170,8 @@ export class TapReporter extends Reporter {
         this.#print(`not ok ${this.#test_point_id} - ${TapReporter.#escape(test.fullName)}`);
 
         try {
-            const yaml = inspect(result).toYaml();
+            const cache = new NodeCache();
+            const yaml = inspect(result, {anchors, cache}).toYaml();
             this.#print(`  ---\n${yaml.replace(/^/mg, '  ')}\n  ...`);
         } catch (ex) {
             this.#print(`# ${TapReporter.#escape(String(ex), true)}`);
@@ -177,53 +180,62 @@ export class TapReporter extends Reporter {
 }
 
 /**
- * @param {unknown} value
- * @param {InspectOptions} [options]
- */
-function toYaml(value, options) {
-    try {
-        return inspect(value, options).toYaml();
-    } catch {
-        return String(value);
-    }
-}
-
-/**
  * @param {unknown} error
+ * @param {Required<InspectOptions>} options
  */
-function errorDetails(error) {
+function errorDetailsUnsafe(error, options) {
     /** @type {{message: string, trace?: string, expected?: string, actual?: string}} */
     const result = {
         message: (error instanceof Error || error instanceof GLib.Error ? error.message : null) ??
             String(error),
     };
 
-    if (!(error instanceof AssertionError)) {
-        result.trace = toYaml(error);
+    const errorRepr = inspect(error, options);
+
+    if (!(errorRepr instanceof ObjectRepr)) {
+        result.trace = errorRepr.toYaml();
+
         return result;
     }
 
-    const anchors = new AnchorTable();
+    const trace = new ObjectRepr(
+        {...options, anchor: errorRepr.anchor, comment: errorRepr.comment},
+        errorRepr.entries
+    );
 
-    if ('expected' in error)
-        result.expected = toYaml(error.expected, {anchors});
+    if (error instanceof AssertionError) {
+        const expected = trace.getPropertyRaw('expected');
+        const actual = trace.getPropertyRaw('actual');
 
-    if ('actual' in error)
-        result.actual = toYaml(error.actual, {anchors});
+        if (expected) {
+            result.expected = expected.toYaml();
+            trace.deleteProperty('expected');
+        }
 
-    const trace = new ObjectRepr({anchors});
-
-    trace.populateAnchor(error);
-    trace.populateConstructor(error);
-    trace.populateProperties(error, obj => {
-        const keys = [...inspectKeys(obj)];
-
-        return keys.filter(key => key !== 'expected' && key !== 'actual');
-    });
+        if (actual) {
+            result.actual = actual.toYaml();
+            trace.deleteProperty('actual');
+        }
+    }
 
     result.trace = trace.toYaml();
 
     return result;
+}
+
+/**
+ * @param {unknown} error
+ * @param {Required<InspectOptions>} options
+ */
+function errorDetails(error, options) {
+    try {
+        return errorDetailsUnsafe(error, options);
+    } catch (ex) {
+        return {
+            message: String(error),
+            trace: String(ex),
+        };
+    }
 }
 
 /**
@@ -277,10 +289,11 @@ class AllureTestResult {
 
     /**
      * @param {unknown | null} result
+     * @param {Required<InspectOptions>} options
      */
-    finish(result) {
+    finish(result, options) {
         this.#data['status'] = result === null ? 'passed' : 'failed';
-        this.#data['statusDetails'] = result === null ? undefined : errorDetails(result);
+        this.#data['statusDetails'] = result === null ? undefined : errorDetails(result, options);
         this.#data['stage'] = 'finished';
         this.#data['stop'] = Date.now();
         this.sync();
@@ -378,9 +391,14 @@ export class AllureReporter extends Reporter {
      * @override
      * @param {Test} test - The test.
      * @param {unknown | null} result - Error if the test has failed, null - if it succeeded.
+     * @param {AnchorTable} anchors - Anchor table shared by all output for the test.
      */
-    testEnd(test, result) {
-        this.#getResult(test).finish(result);
+    testEnd(test, result, anchors) {
+        this.#getResult(test).finish(result, {
+            anchors,
+            cache: new NodeCache(),
+            propertyEnumerator: inspectKeys,
+        });
     }
 }
 
@@ -489,11 +507,12 @@ export class MultiReporter extends Reporter {
      * @override
      * @param {Test} test - The test.
      * @param {unknown | null} result - Error if the test has failed, null - if it succeeded.
+     * @param {AnchorTable} anchors - Anchor table shared by all output for the test.
      */
-    testEnd(test, result) {
+    testEnd(test, result, anchors) {
         for (const reporter of this.#reporters) {
             try {
-                reporter.testEnd(test, result);
+                reporter.testEnd(test, result, anchors);
             } catch (ex) {
                 logError(ex);
             }

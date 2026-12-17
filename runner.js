@@ -13,6 +13,7 @@ import System from 'system';
 /** @import {Reporter} from './reporter.js' */
 
 import {AssertionError, isMatcher} from './assert.js';
+import {AnchorTable, inspectKeys, NodeCache} from './inspect.js';
 import {AllureReporter, MultiReporter, TapReporter} from './reporter.js';
 
 /**
@@ -162,14 +163,17 @@ export class Node {
  */
 export class RunningTest {
     #test;
+    #anchors;
 
     /**
      * Create a new RunningTest.
      *
      * @param {Test} test - The test being run.
+     * @param {AnchorTable} anchors - Anchor table shared with the reporters.
      */
-    constructor(test) {
+    constructor(test, anchors) {
         this.#test = test;
+        this.#anchors = anchors;
     }
 
     /**
@@ -200,7 +204,12 @@ export class RunningTest {
         if (!isMatcher(matcher))
             throw new TypeError('assertThat() expects a matcher as the second argument');
 
-        const {ok, message = 'Assertion error', ...params} = matcher(actual);
+        const options = {
+            cache: new NodeCache(),
+            anchors: this.#anchors,
+            propertyEnumerator: inspectKeys,
+        };
+        const {ok, message = 'Assertion error', ...params} = matcher(actual, options);
 
         if (!ok)
             throw new AssertionError({message, ...params});
@@ -251,7 +260,8 @@ export class Test extends Node {
 
         /** @type {function(this: RunningTest, TestApi): unknown} */
         const unknownFn = this.#fn;
-        const running = new RunningTest(this);
+        const anchors = new AnchorTable();
+        const running = new RunningTest(this, anchors);
         let result;
 
         this.#running = true;
@@ -263,9 +273,9 @@ export class Test extends Node {
             if (result !== undefined)
                 throw new Error(`Test function must not return a value, but it returned ${result}`);
 
-            reporter.testEnd(this, null);
+            reporter.testEnd(this, null, anchors);
         } catch (ex) {
-            reporter.testEnd(this, ex);
+            reporter.testEnd(this, ex, anchors);
         } finally {
             this.#running = false;
         }

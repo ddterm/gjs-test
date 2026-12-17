@@ -52,6 +52,21 @@ function mockSuite() {
             assertThat(false, is(true));
         });
 
+        test('assertion snapshots', ({assertThat}) => {
+            const shared = {value: 'before'};
+            const actual = {value: 1, shared};
+            const expected = {value: 2, shared};
+
+            try {
+                assertThat(actual, is(expected));
+            } catch (ex) {
+                shared.value = 'after';
+                actual.value = 3;
+                expected.value = 4;
+                throw ex;
+            }
+        });
+
         test('throws', () => {
             const jsError = new Error('JS error');
 
@@ -132,7 +147,7 @@ void new Suite('simple', function (suite) {
                 scheduled.push(result);
             }
 
-            assertThat(scheduled.length, is(4));
+            assertThat(scheduled.length, is(5));
 
             await mock.run(testReporter);
             testReporter.end();
