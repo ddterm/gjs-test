@@ -7,7 +7,7 @@
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 
-import {assertThat, is, SnapshotDirectory} from '../assert.js';
+import {is, SnapshotDirectory} from '../assert.js';
 import {Suite} from '../runner.js';
 import {AllureReporter, TapReporter} from '../reporter.js';
 
@@ -44,11 +44,11 @@ function mockSuite() {
     return new Suite('Test suite', function ({test}) {
         this.test('empty', async () => { /* empty */ });
 
-        test('passing assertion', () => {
+        test('passing assertion', ({assertThat}) => {
             assertThat(true, is(true));
         });
 
-        test('failing assertion', () => {
+        test('failing assertion', ({assertThat}) => {
             assertThat(false, is(true));
         });
 
@@ -81,11 +81,11 @@ function mockSuite() {
 void new Suite('simple', function (suite) {
     this.test('empty', async () => { /* empty */ });
 
-    suite.test('passing assertion', () => {
+    suite.test('passing assertion', ({assertThat}) => {
         assertThat(true, is(true));
     });
 
-    suite.test('TAP reporter', async () => {
+    suite.test('TAP reporter', async ({assertThat}) => {
         /** @type {string[]} */
         const output = [];
         const testReporter = new TapReporter(output.push.bind(output));
@@ -103,7 +103,7 @@ void new Suite('simple', function (suite) {
         );
     });
 
-    suite.test('Allure reporter', async () => {
+    suite.test('Allure reporter', async ({assertThat}) => {
         const resultsDir = GLib.dir_make_tmp('gjs-test-allure-XXXXXX');
         const dir = Gio.File.new_for_path(resultsDir);
 

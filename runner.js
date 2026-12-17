@@ -9,13 +9,15 @@ import Gio from 'gi://Gio';
 
 import System from 'system';
 
+/** @import {Matcher} from './assert.js' */
 /** @import {Reporter} from './reporter.js' */
 
+import {AssertionError, isMatcher} from './assert.js';
 import {AllureReporter, MultiReporter, TapReporter} from './reporter.js';
 
 /**
  * @callback TestCallback - The function that implements a test.
- * @param {Test} this - The test.
+ * @param {RunningTest} this - The running test.
  * @param {TestApi} test - The test API.
  * @returns {void | Promise<void>} No return value.
  */
@@ -29,9 +31,12 @@ import {AllureReporter, MultiReporter, TapReporter} from './reporter.js';
 
 /**
  * @typedef TestApi - The interface passed to {@link TestCallback}.
- * Implemented by {@link Test}.
+ * Implemented by {@link RunningTest}.
  * @property {string} name - Short name of the test.
  * @property {string} fullName - Full name of the test.
+ * @property {function(unknown, Matcher): void} assertThat - Assert that the actual value
+ * satisfies the matcher.
+ * See {@link RunningTest#assertThat}.
  */
 
 /**
@@ -151,9 +156,59 @@ export class Node {
 }
 
 /**
- * A test.
+ * A wrapper around the currently running {@link Test}.
  *
  * @implements {TestApi}
+ */
+export class RunningTest {
+    #test;
+
+    /**
+     * Create a new RunningTest.
+     *
+     * @param {Test} test - The test being run.
+     */
+    constructor(test) {
+        this.#test = test;
+    }
+
+    /**
+     * Short name of the test.
+     *
+     * @returns {string} The name as string.
+     */
+    get name() {
+        return this.#test.name;
+    }
+
+    /**
+     * Full name of the test.
+     *
+     * @returns {string} Full name as string.
+     */
+    get fullName() {
+        return this.#test.fullName;
+    }
+
+    /**
+     * Throw an error if the actual value doesn't satisfy the matcher condition.
+     *
+     * @param {unknown} actual - The actual value to check.
+     * @param {Matcher} matcher - The condition to check.
+     */
+    assertThat(actual, matcher) {
+        if (!isMatcher(matcher))
+            throw new TypeError('assertThat() expects a matcher as the second argument');
+
+        const {ok, message = 'Assertion error', ...params} = matcher(actual);
+
+        if (!ok)
+            throw new AssertionError({message, ...params});
+    }
+}
+
+/**
+ * A test.
  */
 export class Test extends Node {
     #fn;
@@ -194,15 +249,16 @@ export class Test extends Node {
         if (this.#running)
             throw new Error('Recursive Test.run() calls are not allowed');
 
-        /** @type {function(this: Test, TestApi): unknown} */
+        /** @type {function(this: RunningTest, TestApi): unknown} */
         const unknownFn = this.#fn;
+        const running = new RunningTest(this);
         let result;
 
         this.#running = true;
 
         try {
             reporter.testStart(this);
-            result = await Promise.resolve(bindMethods(this)).then(unknownFn.bind(this));
+            result = await Promise.resolve(bindMethods(running)).then(unknownFn.bind(running));
 
             if (result !== undefined)
                 throw new Error(`Test function must not return a value, but it returned ${result}`);

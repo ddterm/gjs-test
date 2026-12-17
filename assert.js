@@ -7,6 +7,8 @@
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 
+/** @import {RunningTest} from './runner.js' */;
+
 /**
  * @typedef MatchResult A result of the check.
  * @property {boolean} ok - Whether the check succeeded.
@@ -42,7 +44,7 @@ const matcherSymbol = Symbol('matcher');
 /**
  * @callback MatcherFunction
  * A function that checks if the actual value meets some condition.
- * Wrap it with {@link matcher} to use in {@link assertThat}.
+ * Wrap it with {@link matcher} to use with {@link RunningTest#assertThat}.
  * @param {unknown} actual - The actual value to check.
  * @returns {MatchResult} The conclusion of the check.
  */
@@ -133,23 +135,6 @@ export class AssertionError extends Error {
             this.actual = actual;
         }
     }
-}
-
-/**
- * Throw an error if the actual value doesn't satisfy the matcher condition.
- *
- * @param {unknown} actual - The actual value to check.
- * @param {Matcher} matcher - The condition to check.
- */
-// eslint-disable-next-line no-shadow
-export function assertThat(actual, matcher) {
-    if (!isMatcher(matcher))
-        throw new TypeError('assertThat() expects a matcher as the second argument');
-
-    const {ok, message = 'Assertion error', ...params} = matcher(actual);
-
-    if (!ok)
-        throw new AssertionError({message, ...params});
 }
 
 /**

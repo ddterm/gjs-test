@@ -13,7 +13,7 @@ not ok 3 - Test suite / failing assertion
   message: Expected true, got false
   stack: |
     AssertionError@<baseUrl>/assert.js:x:x
-    assertThat@<baseUrl>/assert.js:x:x
+    assertThat@<baseUrl>/runner.js:x:x
     mockSuite/</<@<baseUrl>/tests/simple.js:x:x
     _init/Gio.Application.prototype.runAsync/</<@<GJS internal>
   fileName: <baseUrl>/assert.js

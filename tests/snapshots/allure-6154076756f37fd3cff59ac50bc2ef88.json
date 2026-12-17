@@ -9,7 +9,7 @@
     "message": "Expected true, got false",
     "expected": "true",
     "actual": "false",
-    "trace": "&object0\nconstructor: &function0\n  name: AssertionError\nname: AssertionError\nmessage: Expected true, got false\nstack: |\n  AssertionError@<baseUrl>/assert.js:x:x\n  assertThat@<baseUrl>/assert.js:x:x\n  mockSuite/</<@<baseUrl>/tests/simple.js:x:x\n  _init/Gio.Application.prototype.runAsync/</<@<GJS internal>\nfileName: <baseUrl>/assert.js\nlineNumber: <line>\ncolumnNumber: <column>"
+    "trace": "&object0\nconstructor: &function0\n  name: AssertionError\nname: AssertionError\nmessage: Expected true, got false\nstack: |\n  AssertionError@<baseUrl>/assert.js:x:x\n  assertThat@<baseUrl>/runner.js:x:x\n  mockSuite/</<@<baseUrl>/tests/simple.js:x:x\n  _init/Gio.Application.prototype.runAsync/</<@<GJS internal>\nfileName: <baseUrl>/assert.js\nlineNumber: <line>\ncolumnNumber: <column>"
   },
   "stage": "finished",
   "start": 0,

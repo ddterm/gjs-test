@@ -7,7 +7,7 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-import {assertThat, SnapshotDirectory} from '../assert.js';
+import {SnapshotDirectory} from '../assert.js';
 import {inspect} from '../inspect.js';
 import {Suite} from '../runner.js';
 
@@ -41,7 +41,7 @@ function sanitizeStacks(str) {
 
 void new Suite('inspect', suite => {
     for (const indent of [1, 2, 3, 4]) {
-        suite.test(`inspect snapshot (indent = ${indent})`, () => {
+        suite.test(`inspect snapshot (indent = ${indent})`, ({assertThat}) => {
             const yaml = inspect(samples.main).toYaml({indentStep: ' '.repeat(indent)});
             const sanitized = sanitizeStacks(yaml);
 

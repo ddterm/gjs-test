@@ -6,7 +6,7 @@
 
 import Gio from 'gi://Gio';
 
-import {assertThat, is, SnapshotDirectory} from '../assert.js';
+import {is, SnapshotDirectory} from '../assert.js';
 import {Suite} from '../runner.js';
 import {Mapping, Scalar, Sequence} from '../yaml.js';
 
@@ -71,7 +71,7 @@ class NodeFactory {
 
 void new Suite('yaml', suite => {
     for (const indent of [1, 2, 3, 4]) {
-        suite.test(`node presentation snapshot (indent = ${indent})`, () => {
+        suite.test(`node presentation snapshot (indent = ${indent})`, ({assertThat}) => {
             const factory = new NodeFactory();
 
             /*
@@ -124,7 +124,7 @@ void new Suite('yaml', suite => {
         });
     }
 
-    suite.test('root newline-only scalar snapshot', () => {
+    suite.test('root newline-only scalar snapshot', ({assertThat}) => {
         const scalar = new Scalar(samples.newlineOnlyRoot, {comment: 'note'});
 
         assertThat(`${scalar.toYaml()}\n`, snapshot.matches('./root-newline.yaml'));
@@ -136,13 +136,13 @@ void new Suite('yaml', suite => {
         new Scalar(value).toYaml();
     });
 
-    suite.test('root scalar with leading spaces snapshot', () => {
+    suite.test('root scalar with leading spaces snapshot', ({assertThat}) => {
         const scalar = new Scalar(samples.leadingSpaceRoot);
 
         assertThat(`${scalar.toYaml()}\n`, snapshot.matches('./root-leading-spaces.yaml'));
     });
 
-    suite.test('key length limit', () => {
+    suite.test('key length limit', ({assertThat}) => {
         const mapping = new NodeFactory().createNode(samples.longKeys);
 
         assertThat(`${mapping.toYaml()}\n`, snapshot.matches('./long-key.yaml'));
