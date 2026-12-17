@@ -110,13 +110,29 @@ jobs:
         env:
           COVERAGE: ${{ matrix.coverage || 'false' }}
 
-      - run: ../.github/pipetty.sh npm test --ignore-scripts=true -- -j1 -v
+      - run: |
+          ALLURE_ENV="$(echo "$OS" | tr . _)"
+          echo "ALLURE_ENV=$ALLURE_ENV" | tee -a "$GITHUB_ENV"
+
+        env:
+          OS: ${{ matrix.os }}
+
+      - run: >-
+          npx allure run "--env=$ALLURE_ENV" "--dump=$ALLURE_ENV-allure-dump" --
+          npm test --ignore-scripts=true -- -j1 -v
 
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.os }}-meson-logs
           path: build/meson-logs
+          if-no-files-found: error
+
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: '*-allure-dump.*'
+          archive: false
           if-no-files-found: error
 
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
@@ -143,6 +159,35 @@ jobs:
       - run: ../.github/pipetty.sh meson compile coverage-summary
         if: ${{ !cancelled() && matrix.coverage }}
         working-directory: build
+
+  allure-report:
+    name: allure-report
+    needs: test
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: '*-allure-dump.*'
+          skip-decompress: true
+          merge-multiple: true
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+
+      - run: npm ci
+      - run: npx allure generate '--dump=*-allure-dump.*'
+      - run: mv allure-report/index.html allure-report.html
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: allure-report.html
+          archive: false
+          if-no-files-found: error
 
   doc:
     name: doc
