@@ -39,7 +39,7 @@ function sanitizeStacks(str) {
     );
 }
 
-void new Suite(null, 'inspect', suite => {
+void new Suite('inspect', suite => {
     for (const indent of [1, 2, 3, 4]) {
         suite.test(`inspect snapshot (indent = ${indent})`, () => {
             const yaml = inspect(samples.main).toYaml({indentStep: ' '.repeat(indent)});

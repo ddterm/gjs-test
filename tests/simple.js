@@ -41,7 +41,7 @@ function sanitizeStacks(str) {
 }
 
 function mockSuite() {
-    return new Suite(null, 'Test suite', function ({test}) {
+    return new Suite('Test suite', function ({test}) {
         this.test('empty', async () => { /* empty */ });
 
         test('passing assertion', () => {
@@ -78,7 +78,7 @@ function mockSuite() {
     });
 }
 
-void new Suite(null, 'simple', function (suite) {
+void new Suite('simple', function (suite) {
     this.test('empty', async () => { /* empty */ });
 
     suite.test('passing assertion', () => {

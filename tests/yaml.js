@@ -69,7 +69,7 @@ class NodeFactory {
     }
 }
 
-void new Suite(null, 'yaml', suite => {
+void new Suite('yaml', suite => {
     for (const indent of [1, 2, 3, 4]) {
         suite.test(`node presentation snapshot (indent = ${indent})`, () => {
             const factory = new NodeFactory();

@@ -162,11 +162,11 @@ export class Test extends Node {
     /**
      * Create a new Test.
      *
-     * @param {Suite | null} parent - The suite that contains this test.
      * @param {string} name - Test name.
      * @param {TestCallback} fn - The function that implements the test.
+     * @param {Suite | null} parent - The suite that contains this test.
      */
-    constructor(parent, name, fn) {
+    constructor(name, fn, parent) {
         super(name, parent);
 
         this.#fn = fn;
@@ -231,11 +231,11 @@ export class Suite extends Node {
     /**
      * Create a new Suite.
      *
-     * @param {Suite | null} parent - The suite that contains this suite.
      * @param {string} name - Suite name.
      * @param {SuiteCallback} fn - The function that populates the suite.
+     * @param {Suite | null} [parent] - The suite that contains this suite.
      */
-    constructor(parent, name, fn) {
+    constructor(name, fn, parent = null) {
         super(name, parent);
 
         /** @type {function(this: Suite, SuiteApi): unknown} */
@@ -269,7 +269,7 @@ export class Suite extends Node {
         this.#adding = true;
 
         try {
-            this.#children.push(new Test(this, name, fn));
+            this.#children.push(new Test(name, fn, this));
         } finally {
             this.#adding = false;
         }
@@ -289,7 +289,7 @@ export class Suite extends Node {
         this.#adding = true;
 
         try {
-            this.#children.push(new Suite(this, name, fn));
+            this.#children.push(new Suite(name, fn, this));
         } finally {
             this.#adding = false;
         }
