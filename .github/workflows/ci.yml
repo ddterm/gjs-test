@@ -86,6 +86,8 @@ jobs:
         include:
           - os: fedora-45
             coverage: true
+          - os: alpine-3.25
+            coverage: true
 
     container:
       image: ${{ fromJSON(needs.plan.outputs.images)[matrix.os] }} # zizmor: ignore[unpinned-images]
