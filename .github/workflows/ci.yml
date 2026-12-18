@@ -183,11 +183,16 @@ jobs:
       - run: npx allure generate '--dump=*-allure-dump.*'
       - run: mv allure-report/index.html allure-report.html
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: allure-report.html
           archive: false
           if-no-files-found: error
+
+      - run: 'echo "Test results: $URL" | tee -a "$GITHUB_STEP_SUMMARY"'
+        env:
+          URL: ${{ steps.upload.outputs.artifact-url }}
 
   doc:
     name: doc
