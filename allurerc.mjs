@@ -4,11 +4,16 @@
 
 import {defineConfig} from 'allure';
 
+const ci = 'CI' in process.env;
+
 export default defineConfig({
+    globalAttachments: [
+        ...ci ? ['**/meson-logs/*.txt'] : [],
+    ],
     plugins: {
         awesome: {
             options: {
-                singleFile: 'CI' in process.env,
+                singleFile: ci,
             },
         },
     },
