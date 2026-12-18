@@ -92,6 +92,8 @@ jobs:
             coverage: true
           - os: debian-14
             coverage: true
+          - os: opensuse-tumbleweed
+            coverage: true
 
     container:
       image: ${{ fromJSON(needs.plan.outputs.images)[matrix.os] }} # zizmor: ignore[unpinned-images]
