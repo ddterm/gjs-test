@@ -111,7 +111,7 @@ jobs:
           COVERAGE: ${{ matrix.coverage || 'false' }}
 
       - run: |
-          ALLURE_ENV="$(echo "$OS" | tr . _)"
+          ALLURE_ENV="$(echo -n "$OS" | tr -c 'a-zA-Z0-9_-' -)"
           echo "ALLURE_ENV=$ALLURE_ENV" | tee -a "$GITHUB_ENV"
 
         env:
