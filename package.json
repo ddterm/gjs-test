@@ -20,7 +20,7 @@
         "@eslint/js": "10.0.1",
         "@girs/gio-2.0": "5.6.0",
         "@girs/gjs": "5.6.0",
-        "@tsconfig/bases": "1.0.30",
+        "@tsconfig/bases": "1.0.31",
         "@types/node": "26.6.12",
         "allure": "3.34.1",
         "eslint": "10.17.0",
