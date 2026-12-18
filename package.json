@@ -25,7 +25,7 @@
         "allure": "3.34.1",
         "eslint": "10.17.0",
         "eslint-config-gnome": "https://github.com/ddterm/eslint-config-gnome/archive/c479d059e8d9ea99c3b53c2ea43abf7fdb05eb51.tar.gz",
-        "eslint-plugin-jsdoc": "65.7.0",
+        "eslint-plugin-jsdoc": "65.8.3",
         "globals": "17.15.0",
         "js-yaml": "5.6.0",
         "npm-run-all2": "9.1.0",
