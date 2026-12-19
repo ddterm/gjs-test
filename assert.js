@@ -17,8 +17,8 @@ import {Node} from './yaml.js';
  * @typedef MatchResult A result of the check.
  * @property {boolean} ok - Whether the check succeeded.
  * @property {string} [message] - If the check has failed, the description of the failure.
- * @property {Node} [expected] - Expected value representation.
- * @property {Node} [actual] - Actual value representation.
+ * @property {Node} expected - Expected value representation.
+ * @property {Node} actual - Actual value representation.
  */
 
 const MATCH_RESULT_PROPERTIES = ['ok', 'message', 'expected', 'actual'];
@@ -37,11 +37,17 @@ function checkMatchResult(value) {
     if ('message' in value && typeof value.message !== 'string')
         throw new TypeError(`Match result message, when present, must be a string, got: ${value.message}`);
 
-    if ('expected' in value && !(value.expected instanceof Node))
-        throw new TypeError(`Match result expected value, when present, must be a Node, got: ${value.expected}`);
+    if (!('expected' in value))
+        throw new TypeError('Match result must contain an "expected" property');
 
-    if ('actual' in value && !(value.actual instanceof Node))
-        throw new TypeError(`Match result actual value, when present, must be a Node, got: ${value.actual}`);
+    if (!(value.expected instanceof Node))
+        throw new TypeError(`Match result expected value must be a Node, got: ${value.expected}`);
+
+    if (!('actual' in value))
+        throw new TypeError('Match result must contain an "actual" property');
+
+    if (!(value.actual instanceof Node))
+        throw new TypeError(`Match result actual value must be a Node, got: ${value.actual}`);
 
     for (const key in value) {
         if (!MATCH_RESULT_PROPERTIES.includes(key))
@@ -213,9 +219,11 @@ function combineMessages(messages) {
 export function is(expected) {
     return matcher((actual, options) => {
         const ok = Object.is(expected, actual);
+        const expectedNode = inspect(expected, options);
+        const actualNode = inspect(actual, options);
 
         if (ok)
-            return {ok};
+            return {ok, expected: expectedNode, actual: actualNode};
 
         return {
             ok,
@@ -223,8 +231,8 @@ export function is(expected) {
                 'Expected': String(expected),
                 'Got': String(actual),
             }),
-            expected: inspect(expected, options),
-            actual: inspect(actual, options),
+            expected: expectedNode,
+            actual: actualNode,
         };
     });
 }
@@ -363,7 +371,7 @@ export class SnapshotDirectory {
                 null
             );
 
-            return {ok: true};
+            return {...result, ok: true, expected: result.actual};
         });
     }
 }
