@@ -10,7 +10,7 @@ import Gio from 'gi://Gio';
 /** @import {InspectOptions} from './inspect.js' */
 /** @import {RunningTest} from './runner.js' */
 
-import {custom, inspect, ObjectRepr} from './inspect.js';
+import {custom, inspect, ObjectRepr, toString} from './inspect.js';
 import {Node} from './yaml.js';
 
 /**
@@ -136,7 +136,7 @@ export class AssertionError extends Error {
 
         if ('expected' in params) {
             if (!(expected instanceof Node))
-                throw new TypeError(`Expected value must be a Node, got: ${String(expected)}`);
+                throw new TypeError(`Expected value must be a Node, got: ${toString(expected)}`);
 
             /**
              * Expected value representation.
@@ -146,7 +146,7 @@ export class AssertionError extends Error {
 
         if ('actual' in params) {
             if (!(actual instanceof Node))
-                throw new TypeError(`Actual value must be a Node, got: ${String(actual)}`);
+                throw new TypeError(`Actual value must be a Node, got: ${toString(actual)}`);
 
             /**
              * Actual value representation.
@@ -190,6 +190,20 @@ export class AssertionError extends Error {
 }
 
 /**
+ * @param {Record<PropertyKey, string>} messages
+ */
+function combineMessages(messages) {
+    return Reflect.ownKeys(messages).map(k => {
+        const v = /** @type {string} */ (messages[k]);
+        const kStr = String(k);
+        const key = /[\n:"]/.test(kStr) ? JSON.stringify(kStr) : kStr;
+        const value = v.includes('\n') ? `\n  ${v.replaceAll('\n', '\n  ')}` : v;
+
+        return `${key}: ${value}`;
+    }).join('\n');
+}
+
+/**
  * A simple equality check using Object.is().
  *
  * @param {unknown} expected - The expected value.
@@ -205,7 +219,10 @@ export function is(expected) {
 
         return {
             ok,
-            message: `Expected ${expected}, got ${actual}`,
+            message: combineMessages({
+                'Expected': toString(expected),
+                'Got': toString(actual),
+            }),
             expected: inspect(expected, options),
             actual: inspect(actual, options),
         };

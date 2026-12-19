@@ -52,6 +52,10 @@ function mockSuite() {
             assertThat(false, is(true));
         });
 
+        test('string assertion', ({assertThat}) => {
+            assertThat('hello', is('world'));
+        });
+
         test('assertion snapshots', ({assertThat}) => {
             const shared = {value: 'before'};
             const actual = {value: 1, shared};
@@ -147,7 +151,7 @@ void new Suite('simple', function (suite) {
                 scheduled.push(result);
             }
 
-            assertThat(scheduled.length, is(5));
+            assertThat(scheduled.length, is(6));
 
             await mock.run(testReporter);
             testReporter.end();
