@@ -1,0 +1,22 @@
+ok: false
+message: |-
+  nested: 
+    wrong: 
+      Expected: 99
+      Got: 2
+expected:
+  nested:
+    matched: 1
+    wrong: 99
+  ok: 'yes'
+actual: &object0
+  constructor: &function0
+    name: Object
+  nested: &object1
+    constructor: &function0
+      name: Object
+    matched: 1
+    wrong: 2
+    other: 3
+  ok: 'yes'
+  ignored: true

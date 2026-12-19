@@ -1,0 +1,10 @@
+ok: true
+expected:
+  propA: a
+  propB: b
+actual: &object0
+  constructor: &function0
+    name: Object
+  propA: a
+  propB: b
+  extra: kept

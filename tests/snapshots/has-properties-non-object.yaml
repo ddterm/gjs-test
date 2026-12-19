@@ -1,0 +1,14 @@
+ok: false
+message: |-
+  propA: 
+    Expected: a
+    Got: undefined
+  propB: 
+    Expected: b
+    Got: undefined
+expected:
+  propA: a
+  propB: b
+actual:
+  propA: &undefined null
+  propB: *undefined

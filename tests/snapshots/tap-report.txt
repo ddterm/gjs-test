@@ -10,7 +10,9 @@ not ok 3 - Test suite / failing assertion
   name: AssertionError
   expected: true
   actual: false
-  message: Expected true, got false
+  message: |-
+    Expected: true
+    Got: false
   stack: |
     AssertionError@<baseUrl>/assert.js:x:x
     assertThat@<baseUrl>/runner.js:x:x
@@ -39,7 +41,9 @@ not ok 4 - Test suite / assertion snapshots
       name: Object
     value: 1
     shared: *object1
-  message: Expected [object Object], got [object Object]
+  message: |-
+    Expected: [object Object]
+    Got: [object Object]
   stack: |
     AssertionError@<baseUrl>/assert.js:x:x
     assertThat@<baseUrl>/runner.js:x:x

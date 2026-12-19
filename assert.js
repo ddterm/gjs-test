@@ -17,8 +17,8 @@ import {Node} from './yaml.js';
  * @typedef MatchResult A result of the check.
  * @property {boolean} ok - Whether the check succeeded.
  * @property {string} [message] - If the check has failed, the description of the failure.
- * @property {Node} [expected] - Expected value representation.
- * @property {Node} [actual] - Actual value representation.
+ * @property {Node} expected - Expected value representation.
+ * @property {Node} actual - Actual value representation.
  */
 
 const MATCH_RESULT_PROPERTIES = ['ok', 'message', 'expected', 'actual'];
@@ -37,11 +37,17 @@ function checkMatchResult(value) {
     if ('message' in value && typeof value.message !== 'string')
         throw new TypeError(`Match result message, when present, must be a string, got: ${value.message}`);
 
-    if ('expected' in value && !(value.expected instanceof Node))
-        throw new TypeError(`Match result expected value, when present, must be a Node, got: ${value.expected}`);
+    if (!('expected' in value))
+        throw new TypeError('Match result must contain an "expected" property');
 
-    if ('actual' in value && !(value.actual instanceof Node))
-        throw new TypeError(`Match result actual value, when present, must be a Node, got: ${value.actual}`);
+    if (!(value.expected instanceof Node))
+        throw new TypeError(`Match result expected value must be a Node, got: ${value.expected}`);
+
+    if (!('actual' in value))
+        throw new TypeError('Match result must contain an "actual" property');
+
+    if (!(value.actual instanceof Node))
+        throw new TypeError(`Match result actual value must be a Node, got: ${value.actual}`);
 
     for (const key in value) {
         if (!MATCH_RESULT_PROPERTIES.includes(key))
@@ -190,6 +196,20 @@ export class AssertionError extends Error {
 }
 
 /**
+ * @param {Record<PropertyKey, unknown>} messages
+ */
+function combineMessages(messages) {
+    return Reflect.ownKeys(messages).map(k => {
+        const v = String(messages[k]);
+        const kStr = String(k);
+        const key = /[\n:"]/.test(kStr) ? JSON.stringify(kStr) : kStr;
+        const value = v.includes('\n') ? `\n  ${v.replaceAll('\n', '\n  ')}` : v;
+
+        return `${key}: ${value}`;
+    }).join('\n');
+}
+
+/**
  * A simple equality check using Object.is().
  *
  * @param {unknown} expected - The expected value.
@@ -199,15 +219,101 @@ export class AssertionError extends Error {
 export function is(expected) {
     return matcher((actual, options) => {
         const ok = Object.is(expected, actual);
+        const expectedNode = inspect(expected, options);
+        const actualNode = inspect(actual, options);
 
         if (ok)
-            return {ok};
+            return {ok, expected: expectedNode, actual: actualNode};
 
         return {
             ok,
-            message: `Expected ${expected}, got ${actual}`,
-            expected: inspect(expected, options),
-            actual: inspect(actual, options),
+            message: combineMessages({
+                'Expected': String(expected),
+                'Got': String(actual),
+            }),
+            expected: expectedNode,
+            actual: actualNode,
+        };
+    });
+}
+
+/**
+ * @param {unknown} object
+ * @param {PropertyKey} key
+ * @returns {unknown}
+ */
+function getProperty(object, key) {
+    if (object === null || object === undefined)
+        return undefined;
+
+    return /** @type {unknown} */ (Reflect.get(Object(object), key));
+}
+
+/**
+ * Check properties of an object using nested matchers.
+ *
+ * @param {Record<PropertyKey, Matcher>} matchers - Matchers for the properties to check.
+ * @returns {Matcher} The matcher that checks each listed property with its matcher.
+ */
+export function hasProperties(matchers) {
+    const matcherEntries = Reflect.ownKeys(matchers).map(key => {
+        const value = matchers[key];
+
+        if (!isMatcher(value))
+            throw new TypeError(`Matcher for property ${String(key)} must be a Matcher`);
+
+        return /** @type {[PropertyKey, Matcher]} */ ([key, value]);
+    });
+
+    return matcher((actual, options) => {
+        const isObject = actual !== null &&
+            (typeof actual === 'object' || typeof actual === 'function');
+        const actualMapping = new ObjectRepr(options);
+
+        if (isObject) {
+            actualMapping.populateAnchor(actual);
+            actualMapping.populateConstructor(actual);
+        }
+
+        const results = matcherEntries.map(([key, propMatcher]) =>
+            /** @type {[PropertyKey, MatchResult]} */ ([
+                key,
+                propMatcher(getProperty(actual, key), options),
+            ])
+        );
+
+        const expected = new ObjectRepr(options);
+        const messages = /** @type {Record<PropertyKey, string>} */ ({});
+
+        for (const [key, result] of results) {
+            expected.setPropertyRaw(key, result.expected);
+            actualMapping.setPropertyRaw(key, result.actual);
+
+            if (!result.ok && result.message !== undefined)
+                messages[key] = result.message;
+        }
+
+        if (isObject) {
+            const matchedKeys = new Set(results.map(([key]) => key));
+
+            actualMapping.populateProperties(actual, function * (source) {
+                for (const key of options.propertyEnumerator(source)) {
+                    if (!matchedKeys.has(key))
+                        yield key;
+                }
+            });
+        }
+
+        const ok = results.every(([, result]) => result.ok);
+
+        if (ok)
+            return {ok, expected, actual: actualMapping};
+
+        return {
+            ok,
+            message: combineMessages(messages),
+            expected,
+            actual: actualMapping,
         };
     });
 }
@@ -346,7 +452,7 @@ export class SnapshotDirectory {
                 null
             );
 
-            return {ok: true};
+            return {...result, ok: true, expected: result.actual};
         });
     }
 }
