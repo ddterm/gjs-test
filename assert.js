@@ -238,6 +238,87 @@ export function is(expected) {
 }
 
 /**
+ * @param {unknown} object
+ * @param {PropertyKey} key
+ * @returns {unknown}
+ */
+function getProperty(object, key) {
+    if (object === null || object === undefined)
+        return undefined;
+
+    return /** @type {unknown} */ (Reflect.get(Object(object), key));
+}
+
+/**
+ * Check properties of an object using nested matchers.
+ *
+ * @param {Record<PropertyKey, Matcher>} matchers - Matchers for the properties to check.
+ * @returns {Matcher} The matcher that checks each listed property with its matcher.
+ */
+export function hasProperties(matchers) {
+    const matcherEntries = Reflect.ownKeys(matchers).map(key => {
+        const value = matchers[key];
+
+        if (!isMatcher(value))
+            throw new TypeError(`Matcher for property ${String(key)} must be a Matcher`);
+
+        return /** @type {[PropertyKey, Matcher]} */ ([key, value]);
+    });
+
+    return matcher((actual, options) => {
+        const isObject = actual !== null &&
+            (typeof actual === 'object' || typeof actual === 'function');
+        const actualMapping = new ObjectRepr(options);
+
+        if (isObject) {
+            actualMapping.populateAnchor(actual);
+            actualMapping.populateConstructor(actual);
+        }
+
+        const results = matcherEntries.map(([key, propMatcher]) =>
+            /** @type {[PropertyKey, MatchResult]} */ ([
+                key,
+                propMatcher(getProperty(actual, key), options),
+            ])
+        );
+
+        const expected = new ObjectRepr(options);
+        const messages = /** @type {Record<PropertyKey, string>} */ ({});
+
+        for (const [key, result] of results) {
+            expected.setPropertyRaw(key, result.expected);
+            actualMapping.setPropertyRaw(key, result.actual);
+
+            if (!result.ok && result.message !== undefined)
+                messages[key] = result.message;
+        }
+
+        if (isObject) {
+            const matchedKeys = new Set(results.map(([key]) => key));
+
+            actualMapping.populateProperties(actual, function * (source) {
+                for (const key of options.propertyEnumerator(source)) {
+                    if (!matchedKeys.has(key))
+                        yield key;
+                }
+            });
+        }
+
+        const ok = results.every(([, result]) => result.ok);
+
+        if (ok)
+            return {ok, expected, actual: actualMapping};
+
+        return {
+            ok,
+            message: combineMessages(messages),
+            expected,
+            actual: actualMapping,
+        };
+    });
+}
+
+/**
  * A directory with snapshot files.
  */
 export class SnapshotDirectory {
