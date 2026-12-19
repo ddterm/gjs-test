@@ -190,6 +190,20 @@ export class AssertionError extends Error {
 }
 
 /**
+ * @param {Record<PropertyKey, unknown>} messages
+ */
+function combineMessages(messages) {
+    return Reflect.ownKeys(messages).map(k => {
+        const v = String(messages[k]);
+        const kStr = String(k);
+        const key = /[\n:"]/.test(kStr) ? JSON.stringify(kStr) : kStr;
+        const value = v.includes('\n') ? `\n  ${v.replaceAll('\n', '\n  ')}` : v;
+
+        return `${key}: ${value}`;
+    }).join('\n');
+}
+
+/**
  * A simple equality check using Object.is().
  *
  * @param {unknown} expected - The expected value.
@@ -205,7 +219,10 @@ export function is(expected) {
 
         return {
             ok,
-            message: `Expected ${expected}, got ${actual}`,
+            message: combineMessages({
+                'Expected': String(expected),
+                'Got': String(actual),
+            }),
             expected: inspect(expected, options),
             actual: inspect(actual, options),
         };
