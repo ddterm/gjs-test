@@ -28,90 +28,90 @@ services:
 
   alpine-3.25:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/alpine-3.25:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/alpine-3.25:2026.12.19.0@sha256:a615156dfbc90a08472307cfe41351345becf39f219509381ce15b23ede5ba80
     environment:
       MESON_BUILD_ROOT: build-alpine-3.25
 
   alpine-edge:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/alpine-edge:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/alpine-edge:2026.12.19.0@sha256:c1567a1469d5474392197fc69a4fa1567e4219e2225406d4ab0139212dcdd907
     environment:
       MESON_BUILD_ROOT: build-alpine-edge
 
   almalinux-10:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/almalinux-10:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/almalinux-10:2026.12.19.0@sha256:98738522f0bfb22d4dd2e75b663625a3b3261527e1173cf04005ff586620321e
     environment:
       MESON_BUILD_ROOT: build-almalinux-10
 
   centos-10:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/centos-10:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/centos-10:2026.12.19.0@sha256:0301d2a4b0b3e8c0863f5619a95c373bb4ad4ce1ebf50908ea5fe42fbbe0c68c
     environment:
       MESON_BUILD_ROOT: build-centos-10
 
   fedora-44:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/fedora-44:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/fedora-44:2026.12.19.0@sha256:64b21de8d9729e3176ed4463f582b18f0acb5d9b23394cbcd3c8865c02f00baa
     environment:
       MESON_BUILD_ROOT: build-fedora-44
 
   fedora-45:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/fedora-45:2026.12.12.0
+    image: ghcr.io/ddterm/gnome-shell-image/fedora-45:2026.12.19.0@sha256:9bf779bc12ab915da8637e2cc4cc11fe8284c17c4e1fec10a4bc4d155590b747
     environment:
       MESON_BUILD_ROOT: build-fedora-45
 
   archlinux:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/archlinux:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/archlinux:2026.12.19.0@sha256:1a9e01abf6f7a6d7c99dc5019776670484345ed474df9041dfcd592c4cffae04
     environment:
       MESON_BUILD_ROOT: build-archlinux
 
   opensuse-leap-16.0:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/opensuse-leap-16.0:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/opensuse-leap-16.0:2026.12.19.0@sha256:c861294ef21ef9a6694873ed2bc44ceb60e22f2185865aa48826fd4b4274cf3a
     environment:
       MESON_BUILD_ROOT: build-opensuse-leap-16.0
 
   opensuse-leap-16.1:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/opensuse-leap-16.1:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/opensuse-leap-16.1:2026.12.19.0@sha256:1cd0170c0056fec0cc113b3a9ae66a71a87afebc8b7b1478701873e2f2a7ff45
     environment:
       MESON_BUILD_ROOT: build-opensuse-leap-16.1
 
   opensuse-tumbleweed:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/opensuse-tumbleweed:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/opensuse-tumbleweed:2026.12.19.0@sha256:4b63ef52b2d542382ca2ccb8d7ba4d0214b7cc526fcfff73acd9c3f070eb54c7
     environment:
       MESON_BUILD_ROOT: build-opensuse-tumbleweed
 
   debian-13:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/debian-13:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/debian-13:2026.12.19.0@sha256:3dcab53749cf6df5d3c5a15b068602bfc98c6963c71631bd17166a9970144c68
     environment:
       MESON_BUILD_ROOT: build-debian-13
 
   debian-14:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/debian-14:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/debian-14:2026.12.19.0@sha256:ab6191f6bfaa82cbe71840aef30ce526d89dd10f162e8f08123f51a1eeeb88a5
     environment:
       MESON_BUILD_ROOT: build-debian-14
 
   ubuntu-24.04:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/ubuntu-24.04:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/ubuntu-24.04:2026.12.19.0@sha256:12e8a0c25e3d9862a561fe616d869dd05a4c035055a63f13eabb77be4865ebea
     environment:
       MESON_BUILD_ROOT: build-ubuntu-24.04
 
   ubuntu-26.04:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/ubuntu-26.04:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/ubuntu-26.04:2026.12.19.0@sha256:444d517dc5b7f8b75f3fc9563242ca470d8496cb7aa192be8af008e6eb7d0ff5
     environment:
       MESON_BUILD_ROOT: build-ubuntu-26.04
 
   ubuntu-26.10:
     <<: *x-common
-    image: ghcr.io/ddterm/gnome-shell-image/ubuntu-26.10:2026.12.12.1
+    image: ghcr.io/ddterm/gnome-shell-image/ubuntu-26.10:2026.12.19.0@sha256:880c6f0a325bf83d7398f29129757e96eebfc9f6111b72e219e11be3b9428bf3
     environment:
       MESON_BUILD_ROOT: build-ubuntu-26.10
