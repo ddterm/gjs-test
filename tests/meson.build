@@ -14,7 +14,7 @@ if coverage
   test_extra_sources += gjs_bug_workaround_self_hosted_file
 endif
 
-foreach test_file : files('inspect.js', 'simple.js', 'yaml.js')
+foreach test_file : files('assert.js', 'inspect.js', 'simple.js', 'yaml.js')
   test_name = fs.stem(test_file)
   test_args = []
 

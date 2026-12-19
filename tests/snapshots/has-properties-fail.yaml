@@ -1,0 +1,14 @@
+ok: false
+message: |-
+  propA: 
+    Expected: a
+    Got: x
+expected:
+  propA: a
+  propB: b
+actual: &object0
+  constructor: &function0
+    name: Object
+  propA: x
+  propB: b
+  extra: 42
