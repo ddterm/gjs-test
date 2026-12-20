@@ -209,10 +209,15 @@ export class RunningTest {
             anchors: this.#anchors,
             propertyEnumerator: inspectKeys,
         };
-        const {ok, message = 'Assertion error', ...params} = matcher(actual, options);
+        const result = matcher(actual, options);
 
-        if (!ok)
-            throw new AssertionError({message, ...params});
+        if (!result.ok) {
+            throw new AssertionError({
+                message: result.message,
+                expected: result.expected,
+                actual: result.actual,
+            });
+        }
     }
 }
 
