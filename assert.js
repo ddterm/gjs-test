@@ -14,11 +14,23 @@ import {custom, inspect, ObjectRepr} from './inspect.js';
 import {Node} from './yaml.js';
 
 /**
- * @typedef MatchResult A result of the check.
- * @property {boolean} ok - Whether the check succeeded.
- * @property {string} [message] - If the check has failed, the description of the failure.
+ * @typedef MatchSuccess A successful match result.
+ * @property {true} ok - Whether the check succeeded.
+ * @property {string} [message] - Optional description of the result.
  * @property {Node} [expected] - Expected value representation.
  * @property {Node} [actual] - Actual value representation.
+ */
+
+/**
+ * @typedef MatchFailure A failed match result.
+ * @property {false} ok - Whether the check succeeded.
+ * @property {string} message - The description of the failure.
+ * @property {Node} expected - Expected value representation.
+ * @property {Node} actual - Actual value representation.
+ */
+
+/**
+ * @typedef {MatchSuccess | MatchFailure} MatchResult A result of the check.
  */
 
 const MATCH_RESULT_PROPERTIES = ['ok', 'message', 'expected', 'actual'];
@@ -34,11 +46,20 @@ function checkMatchResult(value) {
     if (!('ok' in value) || typeof value.ok !== 'boolean')
         throw new TypeError('Match result must contain a boolean property "ok"');
 
+    if (!value.ok && !('message' in value))
+        throw new TypeError('Failed match result must contain a "message" property');
+
     if ('message' in value && typeof value.message !== 'string')
         throw new TypeError(`Match result message, when present, must be a string, got: ${value.message}`);
 
+    if (!value.ok && !('expected' in value))
+        throw new TypeError('Failed match result must contain an "expected" property');
+
     if ('expected' in value && !(value.expected instanceof Node))
         throw new TypeError(`Match result expected value, when present, must be a Node, got: ${value.expected}`);
+
+    if (!value.ok && !('actual' in value))
+        throw new TypeError('Failed match result must contain an "actual" property');
 
     if ('actual' in value && !(value.actual instanceof Node))
         throw new TypeError(`Match result actual value, when present, must be a Node, got: ${value.actual}`);
@@ -118,12 +139,22 @@ export class AssertionError extends Error {
     name = 'AssertionError';
 
     /**
+     * Expected value representation.
+     */
+    expected;
+
+    /**
+     * Actual value representation.
+     */
+    actual;
+
+    /**
      * Create a new AssertionError.
      *
      * @param {object} params - Error properties.
      * @param {string} params.message - The description of the failure.
-     * @param {Node} [params.expected] - Expected value representation.
-     * @param {Node} [params.actual] - Actual value representation.
+     * @param {Node} params.expected - Expected value representation.
+     * @param {Node} params.actual - Actual value representation.
      */
     constructor(params) {
         const {message, expected, actual, ...unexpected} = params;
@@ -132,27 +163,16 @@ export class AssertionError extends Error {
         if (unexpectedKeys.length > 0)
             throw new TypeError(`Unexpected arguments: ${JSON.stringify(unexpectedKeys)}`);
 
+        if (!(expected instanceof Node))
+            throw new TypeError(`Expected value must be a Node, got: ${String(expected)}`);
+
+        if (!(actual instanceof Node))
+            throw new TypeError(`Actual value must be a Node, got: ${String(actual)}`);
+
         super(message);
 
-        if ('expected' in params) {
-            if (!(expected instanceof Node))
-                throw new TypeError(`Expected value must be a Node, got: ${String(expected)}`);
-
-            /**
-             * Expected value representation.
-             */
-            this.expected = expected;
-        }
-
-        if ('actual' in params) {
-            if (!(actual instanceof Node))
-                throw new TypeError(`Actual value must be a Node, got: ${String(actual)}`);
-
-            /**
-             * Actual value representation.
-             */
-            this.actual = actual;
-        }
+        this.expected = expected;
+        this.actual = actual;
     }
 
     /**
