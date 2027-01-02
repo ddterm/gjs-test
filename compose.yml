@@ -22,7 +22,7 @@ x-common: &x-common
 services:
   gnome-os:
     <<: *x-common
-    image: quay.io/gnome_infrastructure/gnome-build-meta:gnomeos-devel-nightly@sha256:d5d985930ac94c11ead40d41843a8e2ce9f41d7f2a2dfac253adcb687bf3739e
+    image: quay.io/gnome_infrastructure/gnome-build-meta:gnomeos-devel-nightly@sha256:a8dba61d17404b26fe39f73d01f6f536996724a3819110fb617b33fd209e499e
     environment:
       MESON_BUILD_ROOT: build-gnome-os
 
