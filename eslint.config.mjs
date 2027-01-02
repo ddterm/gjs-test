@@ -165,6 +165,7 @@ export default defineConfig([
             'jsdoc/require-throws': 'off',
             'jsdoc/require-rejects': 'off',
             'jsdoc/require-yields': 'off',
+            'jsdoc/convert-to-jsdoc-comments': 'off',
             '@typescript-eslint/only-throw-error': ['error', {
                 allow: [{from: 'package', package: '@girs/glib-2.0', name: 'Error'}],
             }],
