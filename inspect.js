@@ -19,6 +19,29 @@ import {Node, Mapping, Scalar} from './yaml.js';
  */
 
 /**
+ * Coerce a value to string, using {@link String} constructor. If the value is already a string,
+ * return a double-quoted JSON string.
+ *
+ * @param {JSValue} value - The value.
+ * @returns {string} The value as string.
+ * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String#string_coercion
+ */
+export function toString(value) {
+    try {
+        if (typeof value === 'string' || value instanceof String)
+            return JSON.stringify(value);
+    } catch {
+        // instanceof may throw, in theory - treat it as 'false'.
+    }
+
+    try {
+        return String(value);
+    } catch {
+        return Object.prototype.toString.call(value);
+    }
+}
+
+/**
  * A property key for a custom inspection method: {@link CustomInspectFunction}.
  *
  * Similar to `util.inspect.custom` in Node.js. The method is called with the
@@ -54,7 +77,7 @@ function getCustomInspect(value) {
 
     if (typeof hook !== 'function') {
         throw new TypeError(
-            `Expected custom inspection method to be a function, got: ${String(hook)}`
+            `Expected custom inspection method to be a function, got: ${toString(hook)}`
         );
     }
 
@@ -546,7 +569,7 @@ function inspectUnsafe(value, options) {
 
         if (!(node instanceof Node)) {
             throw new TypeError(
-                `Expected custom inspection method to return a Node, got: ${String(node)}`
+                `Expected custom inspection method to return a Node, got: ${toString(node)}`
             );
         }
 

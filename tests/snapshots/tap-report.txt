@@ -1,5 +1,5 @@
 TAP version 13
-1..5
+1..6
 ok 1 - Test suite / empty
 ok 2 - Test suite / passing assertion
 not ok 3 - Test suite / failing assertion
@@ -10,7 +10,9 @@ not ok 3 - Test suite / failing assertion
   name: AssertionError
   expected: true
   actual: false
-  message: Expected true, got false
+  message: |-
+    Expected: true
+    Got: false
   stack: |
     AssertionError@<baseUrl>/assert.js:x:x
     assertThat@<baseUrl>/runner.js:x:x
@@ -20,7 +22,27 @@ not ok 3 - Test suite / failing assertion
   lineNumber: <line>
   columnNumber: <column>
   ...
-not ok 4 - Test suite / assertion snapshots
+not ok 4 - Test suite / string assertion
+  ---
+  &object0
+  constructor: &function0
+    name: AssertionError
+  name: AssertionError
+  expected: world
+  actual: hello
+  message: |-
+    Expected: "world"
+    Got: "hello"
+  stack: |
+    AssertionError@<baseUrl>/assert.js:x:x
+    assertThat@<baseUrl>/runner.js:x:x
+    mockSuite/</<@<baseUrl>/tests/simple.js:x:x
+    _init/Gio.Application.prototype.runAsync/</<@<GJS internal>
+  fileName: <baseUrl>/assert.js
+  lineNumber: <line>
+  columnNumber: <column>
+  ...
+not ok 5 - Test suite / assertion snapshots
   ---
   &object3
   constructor: &function1
@@ -39,7 +61,9 @@ not ok 4 - Test suite / assertion snapshots
       name: Object
     value: 1
     shared: *object1
-  message: Expected [object Object], got [object Object]
+  message: |-
+    Expected: [object Object]
+    Got: [object Object]
   stack: |
     AssertionError@<baseUrl>/assert.js:x:x
     assertThat@<baseUrl>/runner.js:x:x
@@ -49,7 +73,7 @@ not ok 4 - Test suite / assertion snapshots
   lineNumber: <line>
   columnNumber: <column>
   ...
-not ok 5 - Test suite / throws
+not ok 6 - Test suite / throws
   ---
   &object0
   constructor: &function0

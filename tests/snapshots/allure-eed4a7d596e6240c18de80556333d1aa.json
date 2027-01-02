@@ -1,0 +1,31 @@
+{
+  "uuid": "<uuid>",
+  "historyId": "eed4a7d596e6240c18de80556333d1aa",
+  "testCaseId": "eed4a7d596e6240c18de80556333d1aa",
+  "name": "string assertion",
+  "fullName": "Test suite / string assertion",
+  "status": "failed",
+  "statusDetails": {
+    "message": "Expected: \"world\"\nGot: \"hello\"",
+    "expected": "world",
+    "actual": "hello",
+    "trace": "&object0\nconstructor: &function0\n  name: AssertionError\nname: AssertionError\nmessage: |-\n  Expected: \"world\"\n  Got: \"hello\"\nstack: |\n  AssertionError@<baseUrl>/assert.js:x:x\n  assertThat@<baseUrl>/runner.js:x:x\n  mockSuite/</<@<baseUrl>/tests/simple.js:x:x\n  _init/Gio.Application.prototype.runAsync/</<@<GJS internal>\nfileName: <baseUrl>/assert.js\nlineNumber: <line>\ncolumnNumber: <column>"
+  },
+  "stage": "finished",
+  "start": 0,
+  "stop": 0,
+  "labels": [
+    {
+      "name": "language",
+      "value": "javascript"
+    },
+    {
+      "name": "framework",
+      "value": "gjs-test"
+    },
+    {
+      "name": "suite",
+      "value": "Test suite"
+    }
+  ]
+}
